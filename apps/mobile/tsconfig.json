@@ -1,8 +1,6 @@
 {
-  "extends": "expo/tsconfig.base",
+  "extends": ["expo/tsconfig.base", "@capiturtle/config/tsconfig/base.json"],
   "compilerOptions": {
-    "strict": true,
-    "noUncheckedIndexedAccess": true,
     "types": ["jest"],
     "paths": {
       "@/*": ["./*"]

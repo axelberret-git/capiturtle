@@ -14,7 +14,7 @@ L'API et l'app partagent des types et des schémas de validation (Zod). Nous vou
 - **Turborepo** orchestre `dev`, `build`, `lint`, `typecheck` et `test`. Chaque tâche dépend du `build` des paquets internes (`^build`).
 - **Node.js 26** (Active LTS), fixé dans `.nvmrc` et `engines`.
 - **`packages/shared` est compilé** en ESM dans `dist/` (avec `.d.ts`) plutôt que consommé en source. L'API l'importe comme n'importe quel paquet Node, sans transpilation spécifique, et Metro le résout sans configuration. En `dev`, `tsc --watch` recompile le paquet et `tsx watch` redémarre l'API.
-- **`packages/config`** porte les tsconfig de base (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`), une configuration ESLint flat pour les paquets Node et la configuration Prettier commune. L'app utilise `eslint-config-expo`.
+- **`packages/config`** porte les tsconfig de base (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`), les presets ESLint et la configuration Prettier communs (détail dans l'ADR 0002).
 - **Routes Expo dans `apps/mobile/app/`**, conformément à la structure du README, et non dans `src/app/` (la valeur par défaut des nouveaux projets de la SDK 58). Le code hors routes vit à côté : `components/`, `features/`, `theme/`. Les tests de l'app sont dans `__tests__/`, car tout fichier placé dans `app/` devient une route.
 - **Tests :** Vitest pour l'API et `shared`, Jest (`jest-expo`) et React Native Testing Library pour l'app.
 - **ESLint 9** sur tout le monorepo : `eslint-config-expo` dépend d'`eslint-plugin-react`, qui ne prend pas encore en charge ESLint 10.

@@ -4,8 +4,8 @@ Contexte du projet pour Claude Code. Le détail complet (architecture, déploiem
 
 ## Le produit
 
-- **Nom :** CapiTurtle (jeu de mots *capital* + *turtle* : « la tortue qui capitalise »)
-- **Slogan :** *Compound. Repeat.*
+- **Nom :** CapiTurtle (jeu de mots _capital_ + _turtle_ : « la tortue qui capitalise »)
+- **Slogan :** _Compound. Repeat._
 - **Objectif :** application de suivi de patrimoine boursier pour l'investisseur long terme qui pratique le DCA. Une alternative personnelle à Finary, centrée sur les ETF.
 - **Public :** d'abord usage personnel, puis potentiellement ouverte au public. Elle doit rassurer les investisseurs expérimentés ou plus âgés tout en restant accueillante pour les débutants.
 - **Principe clé :** c'est l'utilisateur qui alimente l'application. Il crée ses enveloppes et saisit ses ordres, y compris des ordres anciens, sans limite d'ancienneté.
@@ -31,17 +31,17 @@ Contexte du projet pour Claude Code. Le détail complet (architecture, déploiem
 
 ## Stack
 
-| Couche | Choix |
-|---|---|
-| Monorepo | pnpm workspaces + Turborepo : `apps/mobile`, `apps/api`, `packages/shared`, `packages/config` |
-| App | React Native + Expo (Expo Router), TypeScript strict, TanStack Query, Zustand, MMKV, Victory Native (Skia) |
-| API | Node.js LTS + Fastify, Drizzle ORM, PostgreSQL, Zod (schémas partagés dans `packages/shared`) |
-| Cache et jobs | Valkey (compatible Redis) + BullMQ (worker séparé) |
-| Authentification | Better Auth (Argon2) |
-| Données de marché | Twelve Data (cours, historique) et OpenFIGI (ISIN → ticker), derrière l'interface `MarketDataProvider` |
-| PDF | Gotenberg (conteneur HTML → PDF) |
-| Infrastructure | Docker Compose sur une VM Ubuntu Server LTS (Proxmox), Caddy (HTTPS), GitHub Actions → GHCR |
-| Secrets | GitHub Environments, avec une copie de secours dans Bitwarden. Jamais de secret dans le dépôt. |
+| Couche            | Choix                                                                                                      |
+| ----------------- | ---------------------------------------------------------------------------------------------------------- |
+| Monorepo          | pnpm workspaces + Turborepo : `apps/mobile`, `apps/api`, `packages/shared`, `packages/config`              |
+| App               | React Native + Expo (Expo Router), TypeScript strict, TanStack Query, Zustand, MMKV, Victory Native (Skia) |
+| API               | Node.js LTS + Fastify, Drizzle ORM, PostgreSQL, Zod (schémas partagés dans `packages/shared`)              |
+| Cache et jobs     | Valkey (compatible Redis) + BullMQ (worker séparé)                                                         |
+| Authentification  | Better Auth (Argon2)                                                                                       |
+| Données de marché | Twelve Data (cours, historique) et OpenFIGI (ISIN → ticker), derrière l'interface `MarketDataProvider`     |
+| PDF               | Gotenberg (conteneur HTML → PDF)                                                                           |
+| Infrastructure    | Docker Compose sur une VM Ubuntu Server LTS (Proxmox), Caddy (HTTPS), GitHub Actions → GHCR                |
+| Secrets           | GitHub Environments, avec une copie de secours dans Bitwarden. Jamais de secret dans le dépôt.             |
 
 ## Règles d'architecture à respecter
 
@@ -74,29 +74,29 @@ L'idée : du **bleu nuit** pour la confiance et le sérieux, de l'**or** pour le
 
 **Mode clair**
 
-| Rôle | Couleur |
-|---|---|
+| Rôle                                | Couleur             |
+| ----------------------------------- | ------------------- |
 | Primaire (texte principal, boutons) | `#0F2A44` bleu nuit |
-| Accent (logo, graphiques, icônes) | `#C8963E` or |
-| Texte doré | `#8A5E1A` |
-| Fond | `#F7F4EE` ivoire |
-| Bordures | `#E2DCCF` |
-| Texte secondaire | `#5B6472` ardoise |
-| Hausse | `#1F7A52` |
-| Baisse | `#B83A33` |
+| Accent (logo, graphiques, icônes)   | `#C8963E` or        |
+| Texte doré                          | `#8A5E1A`           |
+| Fond                                | `#F7F4EE` ivoire    |
+| Bordures                            | `#E2DCCF`           |
+| Texte secondaire                    | `#5B6472` ardoise   |
+| Hausse                              | `#1F7A52`           |
+| Baisse                              | `#B83A33`           |
 
 **Mode sombre**
 
-| Rôle | Couleur |
-|---|---|
-| Fond | `#0B1622` nuit |
-| Surface (cartes) | `#13233A` |
-| Bordures | `#1E3150` |
-| Accent et boutons | `#D9A94E` or |
-| Texte principal | `#E8E4DA` |
-| Texte secondaire | `#9AA6B8` |
-| Hausse | `#3FB27F` |
-| Baisse | `#E5675F` |
+| Rôle              | Couleur        |
+| ----------------- | -------------- |
+| Fond              | `#0B1622` nuit |
+| Surface (cartes)  | `#13233A`      |
+| Bordures          | `#1E3150`      |
+| Accent et boutons | `#D9A94E` or   |
+| Texte principal   | `#E8E4DA`      |
+| Texte secondaire  | `#9AA6B8`      |
+| Hausse            | `#3FB27F`      |
+| Baisse            | `#E5675F`      |
 
 **Règles :**
 
@@ -129,14 +129,14 @@ Professionnel, calme et rassurant. Phrases courtes, vouvoiement ou tutoiement à
 - Jira, projet **CAP** : https://axelberret-1789127639795.atlassian.net/jira/software/projects/CAP
 - Les jalons et les epics correspondants :
 
-| Jalon | Epics |
-|---|---|
-| M0 Fondations | CAP-1 (monorepo et CI), CAP-2 (infrastructure) |
-| M1 Données | CAP-3 (données de marché) |
+| Jalon           | Epics                                                                                                  |
+| --------------- | ------------------------------------------------------------------------------------------------------ |
+| M0 Fondations   | CAP-1 (monorepo et CI), CAP-2 (infrastructure)                                                         |
+| M1 Données      | CAP-3 (données de marché)                                                                              |
 | M2 Portefeuille | CAP-4 (authentification), CAP-5 (actifs et ISIN), CAP-6 (enveloppes et ordres), CAP-11 (design system) |
-| M3 Performance | CAP-7 (moteur de performance), CAP-8 (tableaux de bord), CAP-9 (plans DCA) |
-| M4 Exports | CAP-10 (PDF et CSV) |
-| M5 Publication | CAP-12 (web et stores) |
-| Après le MVP | CAP-13 (idées) |
+| M3 Performance  | CAP-7 (moteur de performance), CAP-8 (tableaux de bord), CAP-9 (plans DCA)                             |
+| M4 Exports      | CAP-10 (PDF et CSV)                                                                                    |
+| M5 Publication  | CAP-12 (web et stores)                                                                                 |
+| Après le MVP    | CAP-13 (idées)                                                                                         |
 
 - Pour commencer : CAP-14 (initialiser le monorepo).
