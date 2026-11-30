@@ -47,7 +47,7 @@ Les calculs doivent aussi être **reproductibles** et **compréhensibles** : le 
 
 ### Règles
 
-- **Bornes des périodes :** 1J se compare au cours de clôture de la veille. YTD part de la dernière clôture de l'année précédente. « Tout » part de V₀ = 0, au premier ordre. Au-delà des 100 dernières séances, l'historique est hebdomadaire : la valeur de début se lit sur la dernière clôture connue à la date de début, avec au plus une semaine d'écart.
+- **Bornes des périodes :** 1J compare la dernière clôture à celle de la séance précédente. YTD part de la dernière clôture de l'année précédente. « Tout » part de V₀ = 0, au premier ordre. Au-delà des 100 dernières séances, l'historique est hebdomadaire : la valeur de début se lit sur la dernière clôture connue à la date de début, avec au plus une semaine d'écart.
 - **Ordre des opérations :** les ordres sont rejoués dans l'ordre de leur date et heure d'exécution. Un ordre antérieur saisi plus tard déclenche un recalcul complet de l'actif concerné.
 - **Position soldée :** quand la quantité revient à zéro, le PRU est réinitialisé. Un nouvel achat repart d'un nouveau PRU.
 - **Agrégation :** les montants (valeur, investi, gains) s'additionnent de l'actif à l'enveloppe puis au patrimoine. Les pourcentages ne s'additionnent jamais : ils sont recalculés à chaque niveau, à partir des flux et des valeurs agrégés.

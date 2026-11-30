@@ -48,7 +48,7 @@ Détail Alpha Vantage, plan gratuit :
 
 ### Fournisseur
 
-**Alpha Vantage (plan gratuit)** est le fournisseur de cours du MVP, derrière l'interface `MarketDataProvider`. **OpenFIGI** reste chargé de la correspondance ISIN → ticker. Le prototype de l'adaptateur et la lecture des conditions d'utilisation se font dans CAP-3.
+**Alpha Vantage (plan gratuit)** est le fournisseur de cours du MVP, derrière l'interface `MarketDataProvider`. **OpenFIGI** reste chargé de la correspondance ISIN → ticker. Chaque actif stocke son **symbole fournisseur** (ex. `CW8.PAR`), dérivé du ticker et du code de place OpenFIGI par une table de correspondance (Euronext Paris → `.PAR`, Amsterdam → `.AMS`), avec `SYMBOL_SEARCH` en vérification de dernier recours. Le prototype de l'adaptateur et la lecture des conditions d'utilisation se font dans CAP-3.
 
 ### Seul le worker appelle le fournisseur
 
