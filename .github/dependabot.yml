@@ -30,7 +30,7 @@ updates:
       - dependency-name: 'react-native-*'
       - dependency-name: '@types/react'
       - dependency-name: 'typescript'
-      # ESLint 10 is blocked by eslint-plugin-react (see ADR 0001).
+      # ESLint 10 is blocked by eslint-plugin-react (see docs/adr/0004).
       - dependency-name: 'eslint'
         update-types: ['version-update:semver-major']
       - dependency-name: '@eslint/js'

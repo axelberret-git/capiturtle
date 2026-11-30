@@ -113,11 +113,13 @@ L'utilisateur alimente lui-même l'application : il crée ses enveloppes, puis y
 
 La période **1J** compare au cours de clôture de la veille. **YTD** part du dernier cours de clôture de l'année précédente.
 
-Ces calculs sont centralisés dans un module unique de l'API, couvert par des tests unitaires.
+Ces calculs sont centralisés dans un module unique de l'API, couvert par des tests unitaires. Règles détaillées et exemples chiffrés : [ADR 0003](docs/adr/0003-performance-methodology.md).
 
 ---
 
 ## Stack technique
+
+Les raisons de ces choix et les options écartées sont décrites dans l'[ADR 0001](docs/adr/0001-stack.md). Toutes les décisions sont listées dans [docs/adr/](docs/adr/README.md).
 
 ### Application (iOS, Android, Web)
 
@@ -211,7 +213,7 @@ flowchart LR
 
 ## Données de marché et budget de crédits
 
-Les fournisseurs de données facturent à la requête (crédits). Le plan gratuit de Twelve Data offre **8 crédits par minute et 800 par jour**, et un cours coûte en général **1 crédit par symbole**. La consommation est donc pilotée de façon stricte.
+Les fournisseurs de données facturent à la requête (crédits). Le plan gratuit de Twelve Data offre **8 crédits par minute et 800 par jour**, et un cours coûte en général **1 crédit par symbole**. La consommation est donc pilotée de façon stricte (voir [ADR 0002](docs/adr/0002-market-data-cache-budget.md)).
 
 ### Règles de rafraîchissement
 
