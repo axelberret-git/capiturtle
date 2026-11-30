@@ -1,0 +1,72 @@
+version: 2
+
+updates:
+  # npm ecosystem: Dependabot reads pnpm-lock.yaml and updates every workspace package.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '07:00'
+      timezone: Europe/Paris
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore(deps)
+      prefix-development: chore(deps-dev)
+    groups:
+      # One PR per week for minor and patch updates.
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Expo SDK packages are upgraded together with `expo install --fix`, never one by one.
+      - dependency-name: 'expo'
+      - dependency-name: 'expo-*'
+      - dependency-name: '@expo/*'
+      - dependency-name: 'jest-expo'
+      - dependency-name: 'eslint-config-expo'
+      - dependency-name: 'react'
+      - dependency-name: 'react-dom'
+      - dependency-name: 'react-native'
+      - dependency-name: 'react-native-*'
+      - dependency-name: '@types/react'
+      - dependency-name: 'typescript'
+      # ESLint 10 is blocked by eslint-plugin-react (see ADR 0001).
+      - dependency-name: 'eslint'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@eslint/js'
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '07:00'
+      timezone: Europe/Paris
+    commit-message:
+      prefix: chore(ci)
+    groups:
+      github-actions:
+        patterns: ['*']
+
+  # Docker images: the API Dockerfile and the Compose files arrive with the infrastructure epic (CAP-2).
+  - package-ecosystem: docker
+    directories:
+      - /apps/api
+    schedule:
+      interval: weekly
+      day: monday
+      time: '07:00'
+      timezone: Europe/Paris
+    commit-message:
+      prefix: chore(docker)
+  - package-ecosystem: docker-compose
+    directories:
+      - /infra
+    schedule:
+      interval: weekly
+      day: monday
+      time: '07:00'
+      timezone: Europe/Paris
+    commit-message:
+      prefix: chore(docker)
