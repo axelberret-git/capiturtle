@@ -1,4 +1,4 @@
-# ADR 0002 — Configuration qualité partagée
+# ADR 0005 — Configuration qualité partagée
 
 - **Statut :** accepté
 - **Date :** 2026-11-30
