@@ -15,15 +15,15 @@ Contexte du projet pour Claude Code. Le détail complet (architecture, déploiem
 
 1. **Compte :** inscription, connexion, réinitialisation du mot de passe, suppression du compte avec export des données (RGPD).
 2. **Enveloppes :** PEA, CTO et assurance-vie. Le type d'enveloppe est une énumération extensible (crypto, immobilier, PER et PEE viendront après le MVP).
-3. **Recherche d'actif :** par ISIN (via OpenFIGI), ticker ou nom (via Twelve Data), avec choix de la place de cotation quand il y en a plusieurs.
+3. **Recherche d'actif :** par ISIN, ticker ou nom (via OpenFIGI en priorité, pour ne pas consommer le budget de cours), avec choix de la place de cotation quand il y en a plusieurs.
 4. **Ordres :** achat ou vente avec enveloppe, actif, quantité (décimale), montant total **ou** prix unitaire, frais, **date et heure d'exécution**.
    - Exemple : 10 parts d'ETF S&P 500 pour 140 € sur le PEA, exécuté le 05/12/2026 à 09:12 → prix unitaire 14 €.
-   - Un ordre antérieur à l'historique de cours déclenche un téléchargement complémentaire de l'historique, puis un recalcul.
+   - Un ordre antérieur, même ancien de plusieurs années, ne demande aucun téléchargement : l'historique hebdomadaire couvre toute la vie de l'actif. Il déclenche seulement un recalcul.
 5. **Performance :** valeur, montant investi, +/- value en € et en %, au niveau **actif**, **enveloppe** et **patrimoine**, sur les périodes **1J, 5J, 1M, 3M, YTD, 1A, 5A, Tout**.
 6. **Répartition :** par actif, par type d'actif ou par enveloppe, sur le patrimoine entier ou sur une sélection d'enveloppes (ex. PEA + CTO).
 7. **Plans DCA :** montant, fréquence, jour, rappel push, ordre pré-rempli, suivi du plan.
 8. **Exports :** rapport PDF professionnel (synthèse, graphiques, répartition, une sous-partie par enveloppe, positions, ordres, méthodologie) et CSV simple.
-9. **Watchlist**, mode clair et mode sombre, indicateur de fraîcheur des cours (« Cours au 14:30 »).
+9. **Watchlist**, mode clair et mode sombre, indicateur de fraîcheur des cours (« Clôture du 28/11 »).
 
 **Après le MVP :** gamification professionnelle du DCA (objectifs, séries de versements, jalons ; jamais d'incitation au trading), crypto, immobilier, PER, PEE, import des relevés de courtiers, dividendes, multi-devises, alertes de prix.
 
@@ -31,23 +31,24 @@ Contexte du projet pour Claude Code. Le détail complet (architecture, déploiem
 
 ## Stack
 
-| Couche            | Choix                                                                                                      |
-| ----------------- | ---------------------------------------------------------------------------------------------------------- |
-| Monorepo          | pnpm workspaces + Turborepo : `apps/mobile`, `apps/api`, `packages/shared`, `packages/config`              |
-| App               | React Native + Expo (Expo Router), TypeScript strict, TanStack Query, Zustand, MMKV, Victory Native (Skia) |
-| API               | Node.js LTS + Fastify, Drizzle ORM, PostgreSQL, Zod (schémas partagés dans `packages/shared`)              |
-| Cache et jobs     | Valkey (compatible Redis) + BullMQ (worker séparé)                                                         |
-| Authentification  | Better Auth (Argon2)                                                                                       |
-| Données de marché | Twelve Data (cours, historique) et OpenFIGI (ISIN → ticker), derrière l'interface `MarketDataProvider`     |
-| PDF               | Gotenberg (conteneur HTML → PDF)                                                                           |
-| Infrastructure    | Docker Compose sur une VM Ubuntu Server LTS (Proxmox), Caddy (HTTPS), GitHub Actions → GHCR                |
-| Secrets           | GitHub Environments, avec une copie de secours dans Bitwarden. Jamais de secret dans le dépôt.             |
+| Couche            | Choix                                                                                                                             |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Monorepo          | pnpm workspaces + Turborepo : `apps/mobile`, `apps/api`, `packages/shared`, `packages/config`                                     |
+| App               | React Native + Expo (Expo Router), TypeScript strict, TanStack Query, Zustand, MMKV, Victory Native (Skia)                        |
+| API               | Node.js LTS + Fastify, Drizzle ORM, PostgreSQL, Zod (schémas partagés dans `packages/shared`)                                     |
+| Cache et jobs     | Valkey (compatible Redis) + BullMQ (worker séparé)                                                                                |
+| Authentification  | Better Auth (Argon2)                                                                                                              |
+| Données de marché | Alpha Vantage, plan gratuit (cours de clôture, historique) et OpenFIGI (ISIN → ticker), derrière l'interface `MarketDataProvider` |
+| PDF               | Gotenberg (conteneur HTML → PDF)                                                                                                  |
+| Infrastructure    | Docker Compose sur une VM Ubuntu Server LTS (Proxmox), Caddy (HTTPS), GitHub Actions → GHCR                                       |
+| Secrets           | GitHub Environments, avec une copie de secours dans Bitwarden. Jamais de secret dans le dépôt.                                    |
 
 ## Règles d'architecture à respecter
 
-- **L'API n'appelle jamais Twelve Data pour répondre à un utilisateur.** Elle lit Valkey et PostgreSQL. Seul le worker consomme des crédits.
-- **Budget Twelve Data (plan gratuit) :** 8 crédits par minute et 800 par jour, 1 crédit par symbole. Token bucket par minute et compteur journalier dans Valkey. À 80 % du budget journalier, l'intervalle de rafraîchissement double ; à 95 %, les rafraîchissements s'arrêtent.
-- Le worker ne rafraîchit que les actifs détenus ou suivis par au moins un utilisateur, pendant les heures d'ouverture de leur place (Euronext 9h00–17h30, NYSE 15h30–22h00, heure de Paris). Intervalle par défaut : 15 minutes.
+- **L'API n'appelle jamais le fournisseur de cours pour répondre à un utilisateur.** Elle lit Valkey et PostgreSQL. Seul le worker consomme des requêtes.
+- **Budget Alpha Vantage (plan gratuit) :** 25 requêtes par jour et 5 par minute, 1 requête par actif. Token bucket par minute et compteur journalier dans Valkey. Priorité : clôtures des actifs détenus, puis historique des nouveaux actifs, puis watchlist. Une requête hors budget est reportée au lendemain. Capacité : environ 20 actifs distincts (voir `docs/adr/0002-market-data-cache-budget.md`).
+- Pas de temps réel : le worker récupère les **cours de clôture une fois par jour de bourse**, après la clôture de la place (Euronext 17h30, heure de Paris), uniquement pour les actifs détenus ou suivis par au moins un utilisateur.
+- **Historique en trois couches :** hebdomadaire depuis la cotation (1 requête par nouvel actif), quotidien sur les 100 dernières séances, puis accumulation des clôtures quotidiennes. On stocke les cours, jamais les performances (toujours recalculées).
 - **Deux niveaux de cache :** sur l'appareil (TanStack Query + MMKV, affichage instantané puis mise à jour en arrière-plan) et sur le serveur (Valkey, mutualisé entre utilisateurs).
 - Montants en **décimal exact**, jamais en flottant. Arrondi uniquement à l'affichage.
 - Toutes les données sont rattachées à un utilisateur. Chaque requête est filtrée par propriétaire.
