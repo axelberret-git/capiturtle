@@ -1,3 +1,3 @@
-import base from '@capiturtle/config/eslint';
+import node from '@capiturtle/config/eslint/node';
 
-export default base;
+export default node;

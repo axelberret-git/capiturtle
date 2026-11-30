@@ -59,57 +59,57 @@ CapiTurtle est une application de suivi de patrimoine boursier pensée pour l'in
 
 L'utilisateur alimente lui-même l'application : il crée ses enveloppes, puis y saisit ses ordres, y compris des ordres passés, sans limite d'ancienneté.
 
-| Domaine | Fonctionnalité | Statut |
-|---|---|---|
-| Compte | Inscription, connexion, déconnexion, réinitialisation du mot de passe, suppression du compte | 🔲 À faire |
-| Enveloppes | Création d'enveloppes **PEA**, **CTO** et **assurance-vie** (nom, établissement, date d'ouverture) | 🔲 À faire |
-| Recherche | Recherche d'un actif par **ISIN**, ticker ou nom, avec choix de la place de cotation | 🔲 À faire |
-| Recherche | Fiche actif : cours, variation du jour, place de cotation, devise | 🔲 À faire |
-| Ordres | Saisie d'un ordre d'achat ou de vente : enveloppe, actif, **quantité**, **montant ou prix unitaire**, frais, **date et heure d'exécution** | 🔲 À faire |
-| Ordres | Saisie d'**ordres antérieurs** (ex. un achat de juillet 2026 saisi en décembre 2026) | 🔲 À faire |
-| Ordres | Historique des ordres : filtre, modification, suppression avec recalcul automatique | 🔲 À faire |
-| DCA | Plan DCA : actif, enveloppe, montant, fréquence, jour ; rappel et ordre pré-rempli | 🔲 À faire |
-| Performance | Par **actif**, **enveloppe** et **patrimoine** : valeur, **montant investi**, **+/- value en € et en %** | 🔲 À faire |
-| Performance | Périodes **1J, 5J, 1M, 3M, YTD, 1A, 5A, Tout** | 🔲 À faire |
-| Performance | Plus-values réalisées sur les ventes | 🔲 À faire |
-| Graphiques | Évolution de la valeur et du montant investi sur la période choisie | 🔲 À faire |
-| Répartition | Répartition par actif, type d'actif et enveloppe, sur le patrimoine entier ou une **sélection d'enveloppes** (ex. PEA + CTO) | 🔲 À faire |
-| Exports | **Rapport PDF** professionnel : période, graphiques, répartition, sous-partie par enveloppe, positions, ordres | 🔲 À faire |
-| Exports | **Export CSV** simple : ordres, positions, performance | 🔲 À faire |
-| Watchlist | Liste d'actifs suivis sans position | 🔲 À faire |
-| Interface | Mode clair et mode sombre | 🔲 À faire |
-| Interface | Indicateur de fraîcheur des cours (« Cours au 14:30 ») | 🔲 À faire |
+| Domaine     | Fonctionnalité                                                                                                                             | Statut     |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ---------- |
+| Compte      | Inscription, connexion, déconnexion, réinitialisation du mot de passe, suppression du compte                                               | 🔲 À faire |
+| Enveloppes  | Création d'enveloppes **PEA**, **CTO** et **assurance-vie** (nom, établissement, date d'ouverture)                                         | 🔲 À faire |
+| Recherche   | Recherche d'un actif par **ISIN**, ticker ou nom, avec choix de la place de cotation                                                       | 🔲 À faire |
+| Recherche   | Fiche actif : cours, variation du jour, place de cotation, devise                                                                          | 🔲 À faire |
+| Ordres      | Saisie d'un ordre d'achat ou de vente : enveloppe, actif, **quantité**, **montant ou prix unitaire**, frais, **date et heure d'exécution** | 🔲 À faire |
+| Ordres      | Saisie d'**ordres antérieurs** (ex. un achat de juillet 2026 saisi en décembre 2026)                                                       | 🔲 À faire |
+| Ordres      | Historique des ordres : filtre, modification, suppression avec recalcul automatique                                                        | 🔲 À faire |
+| DCA         | Plan DCA : actif, enveloppe, montant, fréquence, jour ; rappel et ordre pré-rempli                                                         | 🔲 À faire |
+| Performance | Par **actif**, **enveloppe** et **patrimoine** : valeur, **montant investi**, **+/- value en € et en %**                                   | 🔲 À faire |
+| Performance | Périodes **1J, 5J, 1M, 3M, YTD, 1A, 5A, Tout**                                                                                             | 🔲 À faire |
+| Performance | Plus-values réalisées sur les ventes                                                                                                       | 🔲 À faire |
+| Graphiques  | Évolution de la valeur et du montant investi sur la période choisie                                                                        | 🔲 À faire |
+| Répartition | Répartition par actif, type d'actif et enveloppe, sur le patrimoine entier ou une **sélection d'enveloppes** (ex. PEA + CTO)               | 🔲 À faire |
+| Exports     | **Rapport PDF** professionnel : période, graphiques, répartition, sous-partie par enveloppe, positions, ordres                             | 🔲 À faire |
+| Exports     | **Export CSV** simple : ordres, positions, performance                                                                                     | 🔲 À faire |
+| Watchlist   | Liste d'actifs suivis sans position                                                                                                        | 🔲 À faire |
+| Interface   | Mode clair et mode sombre                                                                                                                  | 🔲 À faire |
+| Interface   | Indicateur de fraîcheur des cours (« Cours au 14:30 »)                                                                                     | 🔲 À faire |
 
 **Exemple :** un utilisateur verse 140 € sur son PEA et achète 10 parts d'un ETF S&P 500, ordre exécuté le 05/12/2026 à 09:12. Il saisit l'enveloppe, l'actif, la quantité (10), le montant (140 €) et la date et l'heure. Le prix unitaire (14 €) est calculé automatiquement, et l'ordre est immédiatement pris en compte dans toutes les performances.
 
 ### Versions suivantes
 
-| Domaine | Fonctionnalité |
-|---|---|
-| Enveloppes | Wallet **crypto**, **immobilier**, **PER**, **PEE**, comptes épargne |
+| Domaine    | Fonctionnalité                                                                                                       |
+| ---------- | -------------------------------------------------------------------------------------------------------------------- |
+| Enveloppes | Wallet **crypto**, **immobilier**, **PER**, **PEE**, comptes épargne                                                 |
 | Engagement | **Gamification** professionnelle pour rendre le DCA motivant (objectifs, séries de versements, jalons de patrimoine) |
-| Import | Import CSV des relevés de courtiers (Boursorama, Trade Republic, Degiro…) |
-| Revenus | Suivi des dividendes et du rendement |
-| Analyse | Répartition par zone géographique et par secteur (composition des ETF) |
-| Analyse | Simulateur d'intérêts composés et projection DCA |
-| Alertes | Notifications de seuil de prix et de variation |
-| Devises | Multi-devises avec conversion automatique |
-| Plateforme | Internationalisation (FR, EN) |
-| Offre | Comptes multiples, abonnement et fonctionnalités premium |
+| Import     | Import CSV des relevés de courtiers (Boursorama, Trade Republic, Degiro…)                                            |
+| Revenus    | Suivi des dividendes et du rendement                                                                                 |
+| Analyse    | Répartition par zone géographique et par secteur (composition des ETF)                                               |
+| Analyse    | Simulateur d'intérêts composés et projection DCA                                                                     |
+| Alertes    | Notifications de seuil de prix et de variation                                                                       |
+| Devises    | Multi-devises avec conversion automatique                                                                            |
+| Plateforme | Internationalisation (FR, EN)                                                                                        |
+| Offre      | Comptes multiples, abonnement et fonctionnalités premium                                                             |
 
 ---
 
 ## Méthodologie de calcul
 
-| Indicateur | Calcul |
-|---|---|
-| **PRU** | Prix moyen pondéré d'acquisition, frais inclus, recalculé à chaque achat. Une vente ne modifie pas le PRU. |
-| **Montant investi** | Somme des achats (frais inclus) moins le coût d'acquisition des parts vendues. |
-| **Valeur** | Quantité détenue × dernier cours connu. |
-| **+/- value latente** | Valeur − (quantité × PRU), en € et en % du coût d'acquisition. |
-| **+/- value réalisée** | (Prix de vente − PRU) × quantité vendue − frais de vente. |
+| Indicateur                      | Calcul                                                                                                                                                                    |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **PRU**                         | Prix moyen pondéré d'acquisition, frais inclus, recalculé à chaque achat. Une vente ne modifie pas le PRU.                                                                |
+| **Montant investi**             | Somme des achats (frais inclus) moins le coût d'acquisition des parts vendues.                                                                                            |
+| **Valeur**                      | Quantité détenue × dernier cours connu.                                                                                                                                   |
+| **+/- value latente**           | Valeur − (quantité × PRU), en € et en % du coût d'acquisition.                                                                                                            |
+| **+/- value réalisée**          | (Prix de vente − PRU) × quantité vendue − frais de vente.                                                                                                                 |
 | **Performance sur une période** | Gain en € = valeur de fin − valeur de début − apports nets de la période. Le % utilise la méthode de **Dietz modifiée** : un versement n'est jamais compté comme un gain. |
-| **Historique** | Valorisation quotidienne reconstituée à partir des ordres et des cours de clôture, y compris pour les ordres antérieurs. |
+| **Historique**                  | Valorisation quotidienne reconstituée à partir des ordres et des cours de clôture, y compris pour les ordres antérieurs.                                                  |
 
 La période **1J** compare au cours de clôture de la veille. **YTD** part du dernier cours de clôture de l'année précédente.
 
@@ -121,49 +121,49 @@ Ces calculs sont centralisés dans un module unique de l'API, couvert par des te
 
 ### Application (iOS, Android, Web)
 
-| Brique | Choix | Rôle |
-|---|---|---|
-| Framework | **React Native + Expo** | Une base de code pour iOS, Android et Web |
-| Navigation | **Expo Router** | Routage par fichiers, liens profonds |
-| Langage | **TypeScript** (strict) | Typage de bout en bout |
-| Données serveur | **TanStack Query** | Cache côté client, stale-while-revalidate |
-| État local | **Zustand** | État d'interface léger |
-| Stockage local | **MMKV** | Persistance rapide du cache hors ligne |
-| Graphiques | **Victory Native** (Skia) | Graphiques performants sur mobile |
-| Validation | **Zod** | Schémas partagés avec l'API |
+| Brique          | Choix                     | Rôle                                      |
+| --------------- | ------------------------- | ----------------------------------------- |
+| Framework       | **React Native + Expo**   | Une base de code pour iOS, Android et Web |
+| Navigation      | **Expo Router**           | Routage par fichiers, liens profonds      |
+| Langage         | **TypeScript** (strict)   | Typage de bout en bout                    |
+| Données serveur | **TanStack Query**        | Cache côté client, stale-while-revalidate |
+| État local      | **Zustand**               | État d'interface léger                    |
+| Stockage local  | **MMKV**                  | Persistance rapide du cache hors ligne    |
+| Graphiques      | **Victory Native** (Skia) | Graphiques performants sur mobile         |
+| Validation      | **Zod**                   | Schémas partagés avec l'API               |
 
 ### Backend
 
-| Brique | Choix | Rôle |
-|---|---|---|
-| Runtime | **Node.js LTS** | Exécution de l'API et du worker |
-| Framework HTTP | **Fastify** | API REST rapide et légère |
-| Base de données | **PostgreSQL** | Utilisateurs, portefeuilles, transactions, historique |
-| ORM | **Drizzle ORM** | Requêtes typées et migrations SQL |
-| Cache | **Valkey** (compatible Redis) | Cache des cours, compteurs de crédits, files de jobs |
-| Jobs | **BullMQ** | Rafraîchissement planifié des cours |
-| Authentification | **Better Auth** | Sessions, mots de passe, extensible OAuth |
-| Documentation API | **OpenAPI** (généré depuis les schémas) | Contrat d'API |
-| Rapports PDF | **Gotenberg** (conteneur HTML → PDF) | Génération des rapports de performance |
+| Brique            | Choix                                   | Rôle                                                  |
+| ----------------- | --------------------------------------- | ----------------------------------------------------- |
+| Runtime           | **Node.js LTS**                         | Exécution de l'API et du worker                       |
+| Framework HTTP    | **Fastify**                             | API REST rapide et légère                             |
+| Base de données   | **PostgreSQL**                          | Utilisateurs, portefeuilles, transactions, historique |
+| ORM               | **Drizzle ORM**                         | Requêtes typées et migrations SQL                     |
+| Cache             | **Valkey** (compatible Redis)           | Cache des cours, compteurs de crédits, files de jobs  |
+| Jobs              | **BullMQ**                              | Rafraîchissement planifié des cours                   |
+| Authentification  | **Better Auth**                         | Sessions, mots de passe, extensible OAuth             |
+| Documentation API | **OpenAPI** (généré depuis les schémas) | Contrat d'API                                         |
+| Rapports PDF      | **Gotenberg** (conteneur HTML → PDF)    | Génération des rapports de performance                |
 
 ### Fournisseurs de données
 
-| Fournisseur | Usage |
-|---|---|
-| **Twelve Data** | Cours et historiques |
-| **OpenFIGI** | Correspondance ISIN → ticker et place de cotation (gratuit, sans crédit Twelve Data) |
+| Fournisseur     | Usage                                                                                |
+| --------------- | ------------------------------------------------------------------------------------ |
+| **Twelve Data** | Cours et historiques                                                                 |
+| **OpenFIGI**    | Correspondance ISIN → ticker et place de cotation (gratuit, sans crédit Twelve Data) |
 
 ### Infrastructure
 
-| Brique | Choix |
-|---|---|
-| Hôte | VPS **Proxmox**, VM **Ubuntu Server LTS** |
-| Conteneurs | **Docker** + **Docker Compose** |
-| Reverse proxy | **Caddy** (HTTPS automatique Let's Encrypt) |
-| CI/CD | **GitHub Actions** |
-| Registre d'images | **GitHub Container Registry** (GHCR) |
-| Secrets | **GitHub Environments**, copie de secours dans **Bitwarden** |
-| Monorepo | **pnpm workspaces** + **Turborepo** |
+| Brique            | Choix                                                        |
+| ----------------- | ------------------------------------------------------------ |
+| Hôte              | VPS **Proxmox**, VM **Ubuntu Server LTS**                    |
+| Conteneurs        | **Docker** + **Docker Compose**                              |
+| Reverse proxy     | **Caddy** (HTTPS automatique Let's Encrypt)                  |
+| CI/CD             | **GitHub Actions**                                           |
+| Registre d'images | **GitHub Container Registry** (GHCR)                         |
+| Secrets           | **GitHub Environments**, copie de secours dans **Bitwarden** |
+| Monorepo          | **pnpm workspaces** + **Turborepo**                          |
 
 ---
 
@@ -215,17 +215,17 @@ Les fournisseurs de données facturent à la requête (crédits). Le plan gratui
 
 ### Règles de rafraîchissement
 
-| Règle | Détail |
-|---|---|
-| Actifs actifs uniquement | Seuls les actifs détenus ou suivis par au moins un utilisateur sont rafraîchis. |
-| Heures de marché | Aucun rafraîchissement quand la place de cotation est fermée (Euronext 9h00–17h30, NYSE 15h30–22h00, heure de Paris). Week-ends et jours fériés exclus. |
-| Intervalle configurable | 15 minutes par défaut pendant les heures d'ouverture (`MARKET_REFRESH_INTERVAL_MIN`). |
-| Clôture | Un cours de clôture par actif et par jour est enregistré dans PostgreSQL. |
-| Historique incrémental | L'historique quotidien d'un actif est téléchargé une seule fois, puis complété d'une bougie par jour. |
-| Limiteur par minute | Un « token bucket » dans Valkey garantit de ne jamais dépasser la limite par minute. |
-| Budget journalier | Compteur de crédits dans Valkey : à 80 % du budget, l'intervalle est doublé ; à 95 %, le rafraîchissement s'arrête et l'application affiche les derniers cours connus avec leur horodatage. |
-| Priorité | Les actifs consultés récemment sont rafraîchis en premier. |
-| Recherche ISIN | La correspondance ISIN → ticker passe par OpenFIGI et est mise en cache 30 jours. |
+| Règle                    | Détail                                                                                                                                                                                      |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Actifs actifs uniquement | Seuls les actifs détenus ou suivis par au moins un utilisateur sont rafraîchis.                                                                                                             |
+| Heures de marché         | Aucun rafraîchissement quand la place de cotation est fermée (Euronext 9h00–17h30, NYSE 15h30–22h00, heure de Paris). Week-ends et jours fériés exclus.                                     |
+| Intervalle configurable  | 15 minutes par défaut pendant les heures d'ouverture (`MARKET_REFRESH_INTERVAL_MIN`).                                                                                                       |
+| Clôture                  | Un cours de clôture par actif et par jour est enregistré dans PostgreSQL.                                                                                                                   |
+| Historique incrémental   | L'historique quotidien d'un actif est téléchargé une seule fois, puis complété d'une bougie par jour.                                                                                       |
+| Limiteur par minute      | Un « token bucket » dans Valkey garantit de ne jamais dépasser la limite par minute.                                                                                                        |
+| Budget journalier        | Compteur de crédits dans Valkey : à 80 % du budget, l'intervalle est doublé ; à 95 %, le rafraîchissement s'arrête et l'application affiche les derniers cours connus avec leur horodatage. |
+| Priorité                 | Les actifs consultés récemment sont rafraîchis en premier.                                                                                                                                  |
+| Recherche ISIN           | La correspondance ISIN → ticker passe par OpenFIGI et est mise en cache 30 jours.                                                                                                           |
 
 ### Estimation de la consommation
 
@@ -233,12 +233,12 @@ Les fournisseurs de données facturent à la requête (crédits). Le plan gratui
 crédits/jour ≈ nombre d'actifs × (minutes d'ouverture ÷ intervalle) + nombre d'actifs (clôture)
 ```
 
-| Actifs suivis | Place | Intervalle | Crédits/jour | Plan gratuit (800) |
-|---|---|---|---|---|
-| 15 | NYSE (6h30) | 15 min | 405 | ✅ |
-| 20 | Euronext (8h30) | 15 min | 700 | ✅ |
-| 40 | Euronext (8h30) | 30 min | 720 | ✅ |
-| 10 | Euronext (8h30) | 5 min | 1 030 | ❌ |
+| Actifs suivis | Place           | Intervalle | Crédits/jour | Plan gratuit (800) |
+| ------------- | --------------- | ---------- | ------------ | ------------------ |
+| 15            | NYSE (6h30)     | 15 min     | 405          | ✅                 |
+| 20            | Euronext (8h30) | 15 min     | 700          | ✅                 |
+| 40            | Euronext (8h30) | 30 min     | 720          | ✅                 |
+| 10            | Euronext (8h30) | 5 min      | 1 030        | ❌                 |
 
 Avec un intervalle de 15 minutes sur Euronext, le plan gratuit supporte environ **22 actifs distincts**. Ce nombre ne dépend pas du nombre d'utilisateurs.
 
@@ -260,27 +260,27 @@ Lorsqu'un utilisateur saisit un ordre antérieur à l'historique déjà stocké 
 
 Généré à la demande, de façon asynchrone (job BullMQ), à partir d'un template HTML converti en PDF par Gotenberg.
 
-| Section | Contenu |
-|---|---|
-| Page de garde | Logo, titulaire, période couverte, date d'édition |
-| Synthèse | Valeur du patrimoine, montant investi, +/- value en € et en % sur la période |
-| Graphiques | Évolution de la valeur et du montant investi |
-| Répartition | Par enveloppe, par actif, par type d'actif |
-| Détail par enveloppe | Une sous-partie par enveloppe : synthèse, graphique, répartition, positions |
-| Positions | Quantité, PRU, cours, valeur, montant investi, +/- value latente |
-| Ordres | Liste exhaustive des ordres de la période |
-| Méthodologie | Rappel des méthodes de calcul et des sources de cours |
-| Mentions | Document informatif, ne constitue pas un conseil en investissement |
+| Section              | Contenu                                                                      |
+| -------------------- | ---------------------------------------------------------------------------- |
+| Page de garde        | Logo, titulaire, période couverte, date d'édition                            |
+| Synthèse             | Valeur du patrimoine, montant investi, +/- value en € et en % sur la période |
+| Graphiques           | Évolution de la valeur et du montant investi                                 |
+| Répartition          | Par enveloppe, par actif, par type d'actif                                   |
+| Détail par enveloppe | Une sous-partie par enveloppe : synthèse, graphique, répartition, positions  |
+| Positions            | Quantité, PRU, cours, valeur, montant investi, +/- value latente             |
+| Ordres               | Liste exhaustive des ordres de la période                                    |
+| Méthodologie         | Rappel des méthodes de calcul et des sources de cours                        |
+| Mentions             | Document informatif, ne constitue pas un conseil en investissement           |
 
 ### Export CSV
 
 Format volontairement simple, séparateur `;`, encodage UTF-8, dates ISO 8601, montants en euros avec le point comme séparateur décimal.
 
-| Fichier | Colonnes |
-|---|---|
-| `ordres.csv` | date_execution, enveloppe, isin, ticker, nom, sens, quantite, prix_unitaire, frais, montant_total |
-| `positions.csv` | enveloppe, isin, ticker, nom, quantite, pru, cours, valeur, montant_investi, plus_value_eur, plus_value_pct |
-| `performance.csv` | date, perimetre, valeur, montant_investi, plus_value_eur |
+| Fichier           | Colonnes                                                                                                    |
+| ----------------- | ----------------------------------------------------------------------------------------------------------- |
+| `ordres.csv`      | date_execution, enveloppe, isin, ticker, nom, sens, quantite, prix_unitaire, frais, montant_total           |
+| `positions.csv`   | enveloppe, isin, ticker, nom, quantite, pru, cours, valeur, montant_investi, plus_value_eur, plus_value_pct |
+| `performance.csv` | date, perimetre, valeur, montant_investi, plus_value_eur                                                    |
 
 ---
 
@@ -346,16 +346,16 @@ pnpm dev                          # Lance l'API, le worker et l'app Expo
 
 ### Commandes utiles
 
-| Commande | Effet |
-|---|---|
-| `pnpm dev` | Lance tous les services en mode développement |
-| `pnpm build` | Construit tous les paquets |
-| `pnpm lint` | Analyse statique |
-| `pnpm typecheck` | Vérification des types |
-| `pnpm test` | Tests unitaires et d'intégration |
-| `pnpm format` | Formate le code avec Prettier (`pnpm format:check` en CI) |
-| `pnpm db:generate` | Génère une migration depuis le schéma Drizzle |
-| `pnpm db:migrate` | Applique les migrations |
+| Commande           | Effet                                                     |
+| ------------------ | --------------------------------------------------------- |
+| `pnpm dev`         | Lance tous les services en mode développement             |
+| `pnpm build`       | Construit tous les paquets                                |
+| `pnpm lint`        | Analyse statique                                          |
+| `pnpm typecheck`   | Vérification des types                                    |
+| `pnpm test`        | Tests unitaires et d'intégration                          |
+| `pnpm format`      | Formate le code avec Prettier (`pnpm format:check` en CI) |
+| `pnpm db:generate` | Génère une migration depuis le schéma Drizzle             |
+| `pnpm db:migrate`  | Applique les migrations                                   |
 
 ---
 
@@ -363,32 +363,32 @@ pnpm dev                          # Lance l'API, le worker et l'app Expo
 
 Toutes les variables sont listées dans `.env.example`. Aucun secret n'est versionné.
 
-| Variable | Service | Description |
-|---|---|---|
-| `NODE_ENV` | API, worker | `development` ou `production` |
-| `API_PORT` | API | Port d'écoute de l'API |
-| `DATABASE_URL` | API, worker | Connexion PostgreSQL |
-| `VALKEY_URL` | API, worker | Connexion Valkey |
-| `AUTH_SECRET` | API | Clé de signature des sessions |
-| `CORS_ORIGINS` | API | Origines autorisées (app web) |
-| `TWELVE_DATA_API_KEY` | Worker | Clé API Twelve Data |
-| `TWELVE_DATA_DAILY_CREDITS` | Worker | Budget journalier (800 en plan gratuit) |
-| `TWELVE_DATA_MINUTE_CREDITS` | Worker | Limite par minute (8 en plan gratuit) |
-| `MARKET_REFRESH_INTERVAL_MIN` | Worker | Intervalle de rafraîchissement (15 par défaut) |
-| `OPENFIGI_API_KEY` | API | Optionnelle, augmente les quotas OpenFIGI |
-| `DOMAIN` | Caddy | Nom de domaine public |
-| `ACME_EMAIL` | Caddy | E-mail pour les certificats Let's Encrypt |
-| `EXPO_PUBLIC_API_URL` | App | URL publique de l'API |
+| Variable                      | Service     | Description                                    |
+| ----------------------------- | ----------- | ---------------------------------------------- |
+| `NODE_ENV`                    | API, worker | `development` ou `production`                  |
+| `API_PORT`                    | API         | Port d'écoute de l'API                         |
+| `DATABASE_URL`                | API, worker | Connexion PostgreSQL                           |
+| `VALKEY_URL`                  | API, worker | Connexion Valkey                               |
+| `AUTH_SECRET`                 | API         | Clé de signature des sessions                  |
+| `CORS_ORIGINS`                | API         | Origines autorisées (app web)                  |
+| `TWELVE_DATA_API_KEY`         | Worker      | Clé API Twelve Data                            |
+| `TWELVE_DATA_DAILY_CREDITS`   | Worker      | Budget journalier (800 en plan gratuit)        |
+| `TWELVE_DATA_MINUTE_CREDITS`  | Worker      | Limite par minute (8 en plan gratuit)          |
+| `MARKET_REFRESH_INTERVAL_MIN` | Worker      | Intervalle de rafraîchissement (15 par défaut) |
+| `OPENFIGI_API_KEY`            | API         | Optionnelle, augmente les quotas OpenFIGI      |
+| `DOMAIN`                      | Caddy       | Nom de domaine public                          |
+| `ACME_EMAIL`                  | Caddy       | E-mail pour les certificats Let's Encrypt      |
+| `EXPO_PUBLIC_API_URL`         | App         | URL publique de l'API                          |
 
 ---
 
 ## Gestion des secrets
 
-| Emplacement | Rôle |
-|---|---|
-| **GitHub Environments** (`staging`, `production`) | Source utilisée par la CI/CD. Les secrets sont injectés au moment du déploiement. |
-| **Bitwarden** | Coffre de secours. Les secrets GitHub ne sont plus lisibles une fois enregistrés : Bitwarden permet de les retrouver ou de reconstruire un environnement. |
-| **Serveur** | Le fichier `.env` est généré par le workflow de déploiement, avec des droits restreints (`chmod 600`), et n'est jamais commité. |
+| Emplacement                                       | Rôle                                                                                                                                                      |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **GitHub Environments** (`staging`, `production`) | Source utilisée par la CI/CD. Les secrets sont injectés au moment du déploiement.                                                                         |
+| **Bitwarden**                                     | Coffre de secours. Les secrets GitHub ne sont plus lisibles une fois enregistrés : Bitwarden permet de les retrouver ou de reconstruire un environnement. |
+| **Serveur**                                       | Le fichier `.env` est généré par le workflow de déploiement, avec des droits restreints (`chmod 600`), et n'est jamais commité.                           |
 
 **Règles :**
 
@@ -431,11 +431,11 @@ Les applications mobiles sont construites et publiées séparément via **EAS Bu
 
 ## Sauvegardes et migration de serveur
 
-| Élément | Méthode | Fréquence |
-|---|---|---|
-| Base PostgreSQL | `pg_dump` compressé, conservé 14 jours, copie hors serveur | Quotidienne |
-| VM complète | Sauvegarde Proxmox (vzdump) | Hebdomadaire |
-| Secrets | Bitwarden | À chaque modification |
+| Élément         | Méthode                                                    | Fréquence             |
+| --------------- | ---------------------------------------------------------- | --------------------- |
+| Base PostgreSQL | `pg_dump` compressé, conservé 14 jours, copie hors serveur | Quotidienne           |
+| VM complète     | Sauvegarde Proxmox (vzdump)                                | Hebdomadaire          |
+| Secrets         | Bitwarden                                                  | À chaque modification |
 
 **Migrer vers un nouveau serveur :**
 
@@ -451,16 +451,17 @@ Valkey ne contient que des données reconstructibles (cache et compteurs) : il n
 
 ## Qualité et conventions
 
-| Sujet | Convention |
-|---|---|
-| Branches | `main` protégée ; branches `feat/CAP-123-description`, `fix/CAP-456-description` |
-| Commits | [Conventional Commits](https://www.conventionalcommits.org/) en anglais, avec la clé Jira : `feat(portfolio): compute average cost [CAP-42]` |
-| Revue | Merge uniquement via pull request avec CI au vert |
-| Tests API | Vitest (unitaires) et tests d'intégration sur une base PostgreSQL éphémère |
-| Tests app | Jest + React Native Testing Library |
-| Formatage | Prettier, ESLint, `typecheck` en CI |
-| Décisions | Toute décision d'architecture est consignée dans `docs/adr/` |
-| Suivi | Tickets dans le projet Jira **CAP** |
+| Sujet      | Convention                                                                                                                                   |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Branches   | `main` protégée ; branches `feat/CAP-123-description`, `fix/CAP-456-description`                                                             |
+| Commits    | [Conventional Commits](https://www.conventionalcommits.org/) en anglais, avec la clé Jira : `feat(portfolio): compute average cost [CAP-42]` |
+| Revue      | Merge uniquement via pull request avec CI au vert                                                                                            |
+| Tests API  | Vitest (unitaires) et tests d'intégration sur une base PostgreSQL éphémère                                                                   |
+| Tests app  | Jest + React Native Testing Library                                                                                                          |
+| Formatage  | Prettier, ESLint, `typecheck` en CI                                                                                                          |
+| Pre-commit | Hook husky + lint-staged : ESLint et Prettier sur les fichiers indexés                                                                       |
+| Décisions  | Toute décision d'architecture est consignée dans `docs/adr/`                                                                                 |
+| Suivi      | Tickets dans le projet Jira **CAP**                                                                                                          |
 
 ---
 
@@ -481,29 +482,29 @@ Valkey ne contient que des données reconstructibles (cache et compteurs) : il n
 
 L'architecture est conçue pour passer d'un usage personnel à une offre publique sans réécriture.
 
-| Axe | Préparation |
-|---|---|
-| Montée en charge | API sans état : plusieurs instances derrière Caddy sont possibles sans modification. |
-| Coût des données | Le cache mutualisé rend la consommation proportionnelle au nombre d'actifs, pas au nombre d'utilisateurs. |
-| Fournisseurs | Interface `MarketDataProvider` : changement ou ajout de fournisseur sans impact sur le métier. |
-| Multi-utilisateurs | Toutes les données sont rattachées à un utilisateur dès la v1. |
-| Infrastructure | Docker Compose aujourd'hui ; les mêmes images peuvent être déployées sur Kubernetes ou un PaaS. |
-| Base de données | PostgreSQL managé ou répliqué possible sans changement de code. |
-| Licences | Le passage à un public externe nécessite un plan de données avec droits d'affichage. |
+| Axe                | Préparation                                                                                               |
+| ------------------ | --------------------------------------------------------------------------------------------------------- |
+| Montée en charge   | API sans état : plusieurs instances derrière Caddy sont possibles sans modification.                      |
+| Coût des données   | Le cache mutualisé rend la consommation proportionnelle au nombre d'actifs, pas au nombre d'utilisateurs. |
+| Fournisseurs       | Interface `MarketDataProvider` : changement ou ajout de fournisseur sans impact sur le métier.            |
+| Multi-utilisateurs | Toutes les données sont rattachées à un utilisateur dès la v1.                                            |
+| Infrastructure     | Docker Compose aujourd'hui ; les mêmes images peuvent être déployées sur Kubernetes ou un PaaS.           |
+| Base de données    | PostgreSQL managé ou répliqué possible sans changement de code.                                           |
+| Licences           | Le passage à un public externe nécessite un plan de données avec droits d'affichage.                      |
 
 ---
 
 ## Feuille de route
 
-| Jalon | Contenu |
-|---|---|
-| **M0 — Fondations** | Monorepo, CI, infrastructure Docker, déploiement sur la VM |
-| **M1 — Données** | Intégration Twelve Data et OpenFIGI, cache, worker, budget de crédits |
-| **M2 — Portefeuille** | Authentification, enveloppes, recherche ISIN, saisie des ordres (y compris antérieurs) |
-| **M3 — Performance** | Moteur de calcul, périodes, tableaux de bord, répartition, plans DCA |
-| **M4 — Exports** | Rapport PDF et export CSV |
-| **M5 — Publication** | Version web en production, TestFlight, Play Store (test interne) |
-| **Ensuite** | Gamification, crypto, immobilier, PER, PEE, import courtiers, dividendes, alertes, offre publique |
+| Jalon                 | Contenu                                                                                           |
+| --------------------- | ------------------------------------------------------------------------------------------------- |
+| **M0 — Fondations**   | Monorepo, CI, infrastructure Docker, déploiement sur la VM                                        |
+| **M1 — Données**      | Intégration Twelve Data et OpenFIGI, cache, worker, budget de crédits                             |
+| **M2 — Portefeuille** | Authentification, enveloppes, recherche ISIN, saisie des ordres (y compris antérieurs)            |
+| **M3 — Performance**  | Moteur de calcul, périodes, tableaux de bord, répartition, plans DCA                              |
+| **M4 — Exports**      | Rapport PDF et export CSV                                                                         |
+| **M5 — Publication**  | Version web en production, TestFlight, Play Store (test interne)                                  |
+| **Ensuite**           | Gamification, crypto, immobilier, PER, PEE, import courtiers, dividendes, alertes, offre publique |
 
 Le détail est suivi dans le projet Jira **CAP**.
 
