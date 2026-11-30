@@ -49,6 +49,8 @@ Contexte du projet pour Claude Code. Le détail complet (architecture, déploiem
 - **Budget Alpha Vantage (plan gratuit) :** 25 requêtes par jour et 5 par minute, 1 requête par actif. Token bucket par minute et compteur journalier dans Valkey. Priorité : clôtures des actifs détenus, puis historique des nouveaux actifs, puis watchlist. Une requête hors budget est reportée au lendemain. Capacité : environ 20 actifs distincts (voir `docs/adr/0002-market-data-cache-budget.md`).
 - Pas de temps réel : le worker récupère les **cours de clôture une fois par jour de bourse**, après la clôture de la place (Euronext 17h30, heure de Paris), uniquement pour les actifs détenus ou suivis par au moins un utilisateur.
 - **Historique en trois couches :** hebdomadaire depuis la cotation (1 requête par nouvel actif), quotidien sur les 100 dernières séances, puis accumulation des clôtures quotidiennes. On stocke les cours, jamais les performances (toujours recalculées).
+- **Symbole fournisseur (bloquant) :** OpenFIGI renvoie un ticker et un code de place (exchCode / MIC), alors qu'Alpha Vantage attend `CW8.PAR`. Chaque actif stocke son symbole fournisseur, dérivé par une table de correspondance par place (Euronext Paris → `.PAR`, Amsterdam → `.AMS`) ; `SYMBOL_SEARCH` sert de vérification en dernier recours, dans le respect du budget.
+- **Cours non ajustés des divisions de parts** (plan gratuit) : un écart anormal entre deux clôtures consécutives est détecté et peut être corrigé manuellement.
 - **Deux niveaux de cache :** sur l'appareil (TanStack Query + MMKV, affichage instantané puis mise à jour en arrière-plan) et sur le serveur (Valkey, mutualisé entre utilisateurs).
 - Montants en **décimal exact**, jamais en flottant. Arrondi uniquement à l'affichage.
 - Toutes les données sont rattachées à un utilisateur. Chaque requête est filtrée par propriétaire.
@@ -60,7 +62,8 @@ Contexte du projet pour Claude Code. Le détail complet (architecture, déploiem
 - **+/- value latente :** valeur − quantité × PRU.
 - **+/- value réalisée :** (prix de vente − PRU) × quantité vendue − frais.
 - **Performance sur une période :** gain en € = valeur de fin − valeur de début − apports nets de la période. Le pourcentage suit la **méthode de Dietz modifiée** : un versement n'est jamais compté comme un gain.
-- **1J** se compare à la clôture de la veille ; **YTD** à la dernière clôture de l'année précédente.
+- **1J** compare la dernière clôture à celle de la séance précédente ; **YTD** part de la dernière clôture de l'année précédente.
+- La valeur de début d'une période se lit sur la **dernière clôture connue** à cette date. Au-delà des 100 dernières séances, l'historique est hebdomadaire : au plus une semaine d'écart, et la courbe avance par paliers d'une semaine.
 - Tout le calcul vit dans un module unique de l'API, couvert par des tests de référence.
 
 ## Identité visuelle

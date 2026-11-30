@@ -64,7 +64,7 @@ L'utilisateur alimente lui-même l'application : il crée ses enveloppes, puis y
 | Compte      | Inscription, connexion, déconnexion, réinitialisation du mot de passe, suppression du compte                                               | 🔲 À faire |
 | Enveloppes  | Création d'enveloppes **PEA**, **CTO** et **assurance-vie** (nom, établissement, date d'ouverture)                                         | 🔲 À faire |
 | Recherche   | Recherche d'un actif par **ISIN**, ticker ou nom, avec choix de la place de cotation                                                       | 🔲 À faire |
-| Recherche   | Fiche actif : cours, variation du jour, place de cotation, devise                                                                          | 🔲 À faire |
+| Recherche   | Fiche actif : dernière clôture, variation de la dernière séance, place de cotation, devise                                                 | 🔲 À faire |
 | Ordres      | Saisie d'un ordre d'achat ou de vente : enveloppe, actif, **quantité**, **montant ou prix unitaire**, frais, **date et heure d'exécution** | 🔲 À faire |
 | Ordres      | Saisie d'**ordres antérieurs** (ex. un achat de juillet 2026 saisi en décembre 2026)                                                       | 🔲 À faire |
 | Ordres      | Historique des ordres : filtre, modification, suppression avec recalcul automatique                                                        | 🔲 À faire |
@@ -111,7 +111,7 @@ L'utilisateur alimente lui-même l'application : il crée ses enveloppes, puis y
 | **Performance sur une période** | Gain en € = valeur de fin − valeur de début − apports nets de la période. Le % utilise la méthode de **Dietz modifiée** : un versement n'est jamais compté comme un gain. |
 | **Historique**                  | Valorisation quotidienne reconstituée à partir des ordres et des cours de clôture, y compris pour les ordres antérieurs.                                                  |
 
-La période **1J** compare au cours de clôture de la veille. **YTD** part du dernier cours de clôture de l'année précédente.
+La période **1J** compare la dernière clôture à celle de la séance précédente. **YTD** part de la dernière clôture de l'année précédente. La valeur de début d'une période se lit sur la dernière clôture connue à cette date : au-delà des 100 dernières séances, l'historique est hebdomadaire, avec au plus une semaine d'écart.
 
 Ces calculs sont centralisés dans un module unique de l'API, couvert par des tests unitaires. Règles détaillées et exemples chiffrés : [ADR 0003](docs/adr/0003-performance-methodology.md).
 
@@ -219,15 +219,16 @@ L'investisseur long terme n'a pas besoin du temps réel : l'application travaill
 
 ### Règles de rafraîchissement
 
-| Règle                    | Détail                                                                                                                 |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| Actifs actifs uniquement | Seuls les actifs détenus ou suivis par au moins un utilisateur sont rafraîchis.                                        |
-| Une fois par jour        | Après la clôture de la place de cotation (Euronext : 17h30, heure de Paris), les jours de bourse.                      |
-| Rattrapage automatique   | Le job quotidien récupère les 100 dernières séances : un jour manqué (panne, jour férié) se comble au passage suivant. |
-| Limiteur par minute      | Un « token bucket » dans Valkey garantit de ne jamais dépasser la limite par minute.                                   |
-| Budget journalier        | Compteur de requêtes dans Valkey. Une requête qui dépasse le budget est reportée au lendemain, jamais abandonnée.      |
-| Priorité                 | Clôtures des actifs détenus, puis historique des nouveaux actifs, puis actifs seulement suivis.                        |
-| Recherche ISIN           | La correspondance ISIN → ticker passe par OpenFIGI, mise en cache 30 jours, sans consommer le budget Alpha Vantage.    |
+| Règle                    | Détail                                                                                                                                                                                      |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Actifs actifs uniquement | Seuls les actifs détenus ou suivis par au moins un utilisateur sont rafraîchis.                                                                                                             |
+| Une fois par jour        | Après la clôture de la place de cotation (Euronext : 17h30, heure de Paris), les jours de bourse.                                                                                           |
+| Rattrapage automatique   | Le job quotidien récupère les 100 dernières séances : un jour manqué (panne, jour férié) se comble au passage suivant.                                                                      |
+| Limiteur par minute      | Un « token bucket » dans Valkey garantit de ne jamais dépasser la limite par minute.                                                                                                        |
+| Budget journalier        | Compteur de requêtes dans Valkey. Une requête qui dépasse le budget est reportée au lendemain, jamais abandonnée.                                                                           |
+| Priorité                 | Clôtures des actifs détenus, puis historique des nouveaux actifs, puis actifs seulement suivis.                                                                                             |
+| Recherche ISIN           | La correspondance ISIN → ticker passe par OpenFIGI, mise en cache 30 jours, sans consommer le budget Alpha Vantage.                                                                         |
+| Symbole fournisseur      | Chaque actif stocke son symbole Alpha Vantage (ex. `CW8.PAR`), dérivé du ticker et du code de place OpenFIGI par une table de correspondance (Euronext Paris → `.PAR`, Amsterdam → `.AMS`). |
 
 ### Historique des cours
 
