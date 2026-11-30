@@ -12,7 +12,7 @@ Contraintes qui pèsent sur le choix :
 
 - **Exactitude financière :** les montants sont stockés et calculés en décimal exact, jamais en flottant.
 - **Données multi-utilisateurs dès la v1 :** chaque donnée est rattachée à un utilisateur, et chaque requête est filtrée par propriétaire.
-- **Budget de données de marché très serré** (Twelve Data, plan gratuit) : un cache serveur mutualisé et des jobs planifiés sont indispensables (voir [ADR 0002](0002-market-data-cache-budget.md)).
+- **Budget de données de marché très serré** (plan gratuit, quelques dizaines de requêtes par jour) : un cache serveur mutualisé et des jobs planifiés sont indispensables (voir [ADR 0002](0002-market-data-cache-budget.md)).
 - **Hébergement autonome :** une VM sur Proxmox, avec Docker Compose. Aucun service managé payant n'est requis.
 - **Un seul langage** du client au serveur, pour partager les types et les schémas de validation.
 

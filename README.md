@@ -24,7 +24,7 @@ Suivi de portefeuille boursier orienté investissement long terme et DCA, sur iO
 3. [Méthodologie de calcul](#méthodologie-de-calcul)
 4. [Stack technique](#stack-technique)
 5. [Architecture](#architecture)
-6. [Données de marché et budget de crédits](#données-de-marché-et-budget-de-crédits)
+6. [Données de marché et budget de requêtes](#données-de-marché-et-budget-de-requêtes)
 7. [Rapports et exports](#rapports-et-exports)
 8. [Structure du dépôt](#structure-du-dépôt)
 9. [Démarrage en local](#démarrage-en-local)
@@ -78,7 +78,7 @@ L'utilisateur alimente lui-même l'application : il crée ses enveloppes, puis y
 | Exports     | **Export CSV** simple : ordres, positions, performance                                                                                     | 🔲 À faire |
 | Watchlist   | Liste d'actifs suivis sans position                                                                                                        | 🔲 À faire |
 | Interface   | Mode clair et mode sombre                                                                                                                  | 🔲 À faire |
-| Interface   | Indicateur de fraîcheur des cours (« Cours au 14:30 »)                                                                                     | 🔲 À faire |
+| Interface   | Indicateur de fraîcheur des cours (« Clôture du 28/11 »)                                                                                   | 🔲 À faire |
 
 **Exemple :** un utilisateur verse 140 € sur son PEA et achète 10 parts d'un ETF S&P 500, ordre exécuté le 05/12/2026 à 09:12. Il saisit l'enveloppe, l'actif, la quantité (10), le montant (140 €) et la date et l'heure. Le prix unitaire (14 €) est calculé automatiquement, et l'ordre est immédiatement pris en compte dans toutes les performances.
 
@@ -142,7 +142,7 @@ Les raisons de ces choix et les options écartées sont décrites dans l'[ADR 00
 | Framework HTTP    | **Fastify**                             | API REST rapide et légère                             |
 | Base de données   | **PostgreSQL**                          | Utilisateurs, portefeuilles, transactions, historique |
 | ORM               | **Drizzle ORM**                         | Requêtes typées et migrations SQL                     |
-| Cache             | **Valkey** (compatible Redis)           | Cache des cours, compteurs de crédits, files de jobs  |
+| Cache             | **Valkey** (compatible Redis)           | Cache des cours, compteurs de requêtes, files de jobs |
 | Jobs              | **BullMQ**                              | Rafraîchissement planifié des cours                   |
 | Authentification  | **Better Auth**                         | Sessions, mots de passe, extensible OAuth             |
 | Documentation API | **OpenAPI** (généré depuis les schémas) | Contrat d'API                                         |
@@ -150,10 +150,10 @@ Les raisons de ces choix et les options écartées sont décrites dans l'[ADR 00
 
 ### Fournisseurs de données
 
-| Fournisseur     | Usage                                                                                |
-| --------------- | ------------------------------------------------------------------------------------ |
-| **Twelve Data** | Cours et historiques                                                                 |
-| **OpenFIGI**    | Correspondance ISIN → ticker et place de cotation (gratuit, sans crédit Twelve Data) |
+| Fournisseur       | Usage                                                                                                      |
+| ----------------- | ---------------------------------------------------------------------------------------------------------- |
+| **Alpha Vantage** | Cours de clôture et historiques (plan gratuit, voir [ADR 0002](docs/adr/0002-market-data-cache-budget.md)) |
+| **OpenFIGI**      | Correspondance ISIN → ticker et place de cotation (gratuit, sans consommer le budget Alpha Vantage)        |
 
 ### Infrastructure
 
@@ -187,7 +187,7 @@ flowchart LR
         G[Gotenberg<br/>PDF]
     end
 
-    TD[Twelve Data]
+    AV[Alpha Vantage]
     OF[OpenFIGI]
 
     M --> C
@@ -197,12 +197,12 @@ flowchart LR
     A --> P
     K --> V
     K --> P
-    K --> TD
+    K --> AV
     A -. ISIN inconnu .-> OF
     K --> G
 ```
 
-**Règle clé :** l'API ne contacte jamais Twelve Data pour répondre à un utilisateur. Elle lit le cache Valkey et la base PostgreSQL. Seul le worker consomme des crédits, selon un budget contrôlé.
+**Règle clé :** l'API ne contacte jamais le fournisseur de cours pour répondre à un utilisateur. Elle lit le cache Valkey et la base PostgreSQL. Seul le worker consomme des requêtes, selon un budget contrôlé.
 
 ### Les deux niveaux de cache
 
@@ -211,48 +211,47 @@ flowchart LR
 
 ---
 
-## Données de marché et budget de crédits
+## Données de marché et budget de requêtes
 
-Les fournisseurs de données facturent à la requête (crédits). Le plan gratuit de Twelve Data offre **8 crédits par minute et 800 par jour**, et un cours coûte en général **1 crédit par symbole**. La consommation est donc pilotée de façon stricte (voir [ADR 0002](docs/adr/0002-market-data-cache-budget.md)).
+Les fournisseurs de données facturent à la requête, et les places européennes sont rarement couvertes par les offres gratuites. Le MVP s'appuie sur le plan gratuit d'**Alpha Vantage** (**25 requêtes par jour, 5 par minute**), qui couvre les ETF d'Euronext Paris. La consommation est pilotée de façon stricte. Les tests des fournisseurs et le détail des règles sont dans l'[ADR 0002](docs/adr/0002-market-data-cache-budget.md).
+
+L'investisseur long terme n'a pas besoin du temps réel : l'application travaille sur les **cours de clôture**, actualisés chaque soir, et affiche toujours leur date.
 
 ### Règles de rafraîchissement
 
-| Règle                    | Détail                                                                                                                                                                                      |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Actifs actifs uniquement | Seuls les actifs détenus ou suivis par au moins un utilisateur sont rafraîchis.                                                                                                             |
-| Heures de marché         | Aucun rafraîchissement quand la place de cotation est fermée (Euronext 9h00–17h30, NYSE 15h30–22h00, heure de Paris). Week-ends et jours fériés exclus.                                     |
-| Intervalle configurable  | 15 minutes par défaut pendant les heures d'ouverture (`MARKET_REFRESH_INTERVAL_MIN`).                                                                                                       |
-| Clôture                  | Un cours de clôture par actif et par jour est enregistré dans PostgreSQL.                                                                                                                   |
-| Historique incrémental   | L'historique quotidien d'un actif est téléchargé une seule fois, puis complété d'une bougie par jour.                                                                                       |
-| Limiteur par minute      | Un « token bucket » dans Valkey garantit de ne jamais dépasser la limite par minute.                                                                                                        |
-| Budget journalier        | Compteur de crédits dans Valkey : à 80 % du budget, l'intervalle est doublé ; à 95 %, le rafraîchissement s'arrête et l'application affiche les derniers cours connus avec leur horodatage. |
-| Priorité                 | Les actifs consultés récemment sont rafraîchis en premier.                                                                                                                                  |
-| Recherche ISIN           | La correspondance ISIN → ticker passe par OpenFIGI et est mise en cache 30 jours.                                                                                                           |
+| Règle                    | Détail                                                                                                                 |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| Actifs actifs uniquement | Seuls les actifs détenus ou suivis par au moins un utilisateur sont rafraîchis.                                        |
+| Une fois par jour        | Après la clôture de la place de cotation (Euronext : 17h30, heure de Paris), les jours de bourse.                      |
+| Rattrapage automatique   | Le job quotidien récupère les 100 dernières séances : un jour manqué (panne, jour férié) se comble au passage suivant. |
+| Limiteur par minute      | Un « token bucket » dans Valkey garantit de ne jamais dépasser la limite par minute.                                   |
+| Budget journalier        | Compteur de requêtes dans Valkey. Une requête qui dépasse le budget est reportée au lendemain, jamais abandonnée.      |
+| Priorité                 | Clôtures des actifs détenus, puis historique des nouveaux actifs, puis actifs seulement suivis.                        |
+| Recherche ISIN           | La correspondance ISIN → ticker passe par OpenFIGI, mise en cache 30 jours, sans consommer le budget Alpha Vantage.    |
+
+### Historique des cours
+
+| Période couverte                 | Source                                   | Coût                         |
+| -------------------------------- | ---------------------------------------- | ---------------------------- |
+| Depuis la cotation de l'actif    | Une clôture par semaine                  | 1 requête, une seule fois    |
+| Les 100 dernières séances        | Une clôture par séance                   | Inclus dans le job quotidien |
+| À partir de l'arrivée de l'actif | Chaque clôture quotidienne est conservée | Inclus dans le job quotidien |
+
+Un actif téléchargé une fois sert à tous les utilisateurs qui le détiennent. Un **ordre antérieur**, même de plusieurs années, ne demande aucun téléchargement supplémentaire : l'historique hebdomadaire couvre déjà toute la vie de l'actif. La valorisation passée est simplement recalculée.
 
 ### Estimation de la consommation
 
 ```
-crédits/jour ≈ nombre d'actifs × (minutes d'ouverture ÷ intervalle) + nombre d'actifs (clôture)
+requêtes/jour ≈ nombre d'actifs distincts + nouveaux actifs du jour
 ```
 
-| Actifs suivis | Place           | Intervalle | Crédits/jour | Plan gratuit (800) |
-| ------------- | --------------- | ---------- | ------------ | ------------------ |
-| 15            | NYSE (6h30)     | 15 min     | 405          | ✅                 |
-| 20            | Euronext (8h30) | 15 min     | 700          | ✅                 |
-| 40            | Euronext (8h30) | 30 min     | 720          | ✅                 |
-| 10            | Euronext (8h30) | 5 min      | 1 030        | ❌                 |
-
-Avec un intervalle de 15 minutes sur Euronext, le plan gratuit supporte environ **22 actifs distincts**. Ce nombre ne dépend pas du nombre d'utilisateurs.
+Le plan gratuit supporte environ **20 actifs distincts**, avec une marge pour l'arrivée de nouveaux actifs. Ce nombre ne dépend pas du nombre d'utilisateurs.
 
 ### Abstraction du fournisseur
 
 Les fournisseurs sont accessibles via une interface `MarketDataProvider` (cours, historique, recherche). Changer de fournisseur ou de plan ne demande qu'un nouvel adaptateur, sans toucher au reste du code.
 
-> **Limites connues du plan gratuit Twelve Data :** le temps réel est limité aux marchés américains, et les places européennes (Euronext) demandent un plan payant. L'usage gratuit est réservé à un cadre personnel. Une ouverture au public nécessitera un plan avec droits d'affichage.
-
-### Ordres antérieurs
-
-Lorsqu'un utilisateur saisit un ordre antérieur à l'historique déjà stocké pour un actif, le worker programme un téléchargement complémentaire de l'historique quotidien (une seule requête, 1 crédit) jusqu'à la date de l'ordre. La valorisation passée est ensuite recalculée.
+> **Limites connues du plan gratuit :** pas de temps réel ; un point par semaine au-delà des 100 dernières séances ; cours non ajustés des divisions de parts ; environ 20 actifs distincts. L'usage gratuit est réservé à un cadre personnel : une ouverture au public nécessitera un plan avec droits d'affichage.
 
 ---
 
@@ -300,10 +299,10 @@ capiturtle/
 │       ├── src/
 │       │   ├── modules/       # auth, assets, envelopes, orders, dca, performance, reports
 │       │   ├── reports/       # Templates HTML des rapports PDF
-│       │   ├── providers/     # twelve-data, openfigi (MarketDataProvider)
+│       │   ├── providers/     # alpha-vantage, openfigi (MarketDataProvider)
 │       │   ├── jobs/          # Worker BullMQ : rafraîchissement, clôtures
 │       │   ├── db/            # Schéma Drizzle et migrations
-│       │   └── lib/           # Cache, budget de crédits, logs
+│       │   └── lib/           # Cache, budget de requêtes, logs
 │       └── Dockerfile
 ├── packages/
 │   ├── shared/                # Types et schémas Zod partagés
@@ -330,7 +329,7 @@ capiturtle/
 
 - Node.js LTS et pnpm
 - Docker et Docker Compose
-- Une clé API Twelve Data (plan gratuit)
+- Une clé API Alpha Vantage (plan gratuit)
 - Expo Go sur un téléphone, ou un simulateur iOS / Android
 
 ### Installation
@@ -365,22 +364,22 @@ pnpm dev                          # Lance l'API, le worker et l'app Expo
 
 Toutes les variables sont listées dans `.env.example`. Aucun secret n'est versionné.
 
-| Variable                      | Service     | Description                                    |
-| ----------------------------- | ----------- | ---------------------------------------------- |
-| `NODE_ENV`                    | API, worker | `development` ou `production`                  |
-| `API_PORT`                    | API         | Port d'écoute de l'API                         |
-| `DATABASE_URL`                | API, worker | Connexion PostgreSQL                           |
-| `VALKEY_URL`                  | API, worker | Connexion Valkey                               |
-| `AUTH_SECRET`                 | API         | Clé de signature des sessions                  |
-| `CORS_ORIGINS`                | API         | Origines autorisées (app web)                  |
-| `TWELVE_DATA_API_KEY`         | Worker      | Clé API Twelve Data                            |
-| `TWELVE_DATA_DAILY_CREDITS`   | Worker      | Budget journalier (800 en plan gratuit)        |
-| `TWELVE_DATA_MINUTE_CREDITS`  | Worker      | Limite par minute (8 en plan gratuit)          |
-| `MARKET_REFRESH_INTERVAL_MIN` | Worker      | Intervalle de rafraîchissement (15 par défaut) |
-| `OPENFIGI_API_KEY`            | API         | Optionnelle, augmente les quotas OpenFIGI      |
-| `DOMAIN`                      | Caddy       | Nom de domaine public                          |
-| `ACME_EMAIL`                  | Caddy       | E-mail pour les certificats Let's Encrypt      |
-| `EXPO_PUBLIC_API_URL`         | App         | URL publique de l'API                          |
+| Variable                      | Service     | Description                                                            |
+| ----------------------------- | ----------- | ---------------------------------------------------------------------- |
+| `NODE_ENV`                    | API, worker | `development` ou `production`                                          |
+| `API_PORT`                    | API         | Port d'écoute de l'API                                                 |
+| `DATABASE_URL`                | API, worker | Connexion PostgreSQL                                                   |
+| `VALKEY_URL`                  | API, worker | Connexion Valkey                                                       |
+| `AUTH_SECRET`                 | API         | Clé de signature des sessions                                          |
+| `CORS_ORIGINS`                | API         | Origines autorisées (app web)                                          |
+| `ALPHA_VANTAGE_API_KEY`       | Worker      | Clé API Alpha Vantage                                                  |
+| `MARKET_DATA_DAILY_REQUESTS`  | Worker      | Budget journalier (25 en plan gratuit)                                 |
+| `MARKET_DATA_MINUTE_REQUESTS` | Worker      | Limite par minute (5 en plan gratuit)                                  |
+| `MARKET_DATA_REFRESH_TIME`    | Worker      | Heure du rafraîchissement quotidien, heure de Paris (après la clôture) |
+| `OPENFIGI_API_KEY`            | API         | Optionnelle, augmente les quotas OpenFIGI                              |
+| `DOMAIN`                      | Caddy       | Nom de domaine public                                                  |
+| `ACME_EMAIL`                  | Caddy       | E-mail pour les certificats Let's Encrypt                              |
+| `EXPO_PUBLIC_API_URL`         | App         | URL publique de l'API                                                  |
 
 ---
 
@@ -501,7 +500,7 @@ L'architecture est conçue pour passer d'un usage personnel à une offre publiqu
 | Jalon                 | Contenu                                                                                           |
 | --------------------- | ------------------------------------------------------------------------------------------------- |
 | **M0 — Fondations**   | Monorepo, CI, infrastructure Docker, déploiement sur la VM                                        |
-| **M1 — Données**      | Intégration Twelve Data et OpenFIGI, cache, worker, budget de crédits                             |
+| **M1 — Données**      | Intégration Alpha Vantage et OpenFIGI, cache, worker, historique des cours, budget de requêtes    |
 | **M2 — Portefeuille** | Authentification, enveloppes, recherche ISIN, saisie des ordres (y compris antérieurs)            |
 | **M3 — Performance**  | Moteur de calcul, périodes, tableaux de bord, répartition, plans DCA                              |
 | **M4 — Exports**      | Rapport PDF et export CSV                                                                         |

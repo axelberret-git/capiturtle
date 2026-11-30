@@ -47,7 +47,7 @@ Les calculs doivent aussi être **reproductibles** et **compréhensibles** : le 
 
 ### Règles
 
-- **Bornes des périodes :** 1J se compare au cours de clôture de la veille. YTD part de la dernière clôture de l'année précédente. « Tout » part de V₀ = 0, au premier ordre.
+- **Bornes des périodes :** 1J se compare au cours de clôture de la veille. YTD part de la dernière clôture de l'année précédente. « Tout » part de V₀ = 0, au premier ordre. Au-delà des 100 dernières séances, l'historique est hebdomadaire : la valeur de début se lit sur la dernière clôture connue à la date de début, avec au plus une semaine d'écart.
 - **Ordre des opérations :** les ordres sont rejoués dans l'ordre de leur date et heure d'exécution. Un ordre antérieur saisi plus tard déclenche un recalcul complet de l'actif concerné.
 - **Position soldée :** quand la quantité revient à zéro, le PRU est réinitialisé. Un nouvel achat repart d'un nouveau PRU.
 - **Agrégation :** les montants (valeur, investi, gains) s'additionnent de l'actif à l'enveloppe puis au patrimoine. Les pourcentages ne s'additionnent jamais : ils sont recalculés à chaque niveau, à partir des flux et des valeurs agrégés.
@@ -81,5 +81,5 @@ Les calculs doivent aussi être **reproductibles** et **compréhensibles** : le 
 
 - **Plus simple :** les chiffres sont comparables aux relevés des courtiers français (PRU), et un versement n'est jamais présenté comme un gain.
 - **Plus difficile :** la Dietz modifiée reste une approximation. Elle s'écarte du TWR quand de gros flux coïncident avec de fortes variations de cours. L'écart est acceptable pour un suivi patrimonial, et la méthode est documentée dans le rapport PDF.
-- **Dépendance :** la valorisation sur une période demande les cours de clôture à chaque borne, ce qui justifie l'historique quotidien stocké dans PostgreSQL ([ADR 0002](0002-market-data-cache-budget.md)).
+- **Dépendance :** la valorisation sur une période demande les cours de clôture à chaque borne, ce qui justifie l'historique des clôtures stocké dans PostgreSQL, quotidien sur les 100 dernières séances et hebdomadaire au-delà ([ADR 0002](0002-market-data-cache-budget.md)).
 - **À réexaminer** avec le suivi des dividendes et du solde espèces : les versements sur l'enveloppe deviendront alors les flux, à la place des achats et des ventes.
