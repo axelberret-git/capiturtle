@@ -1,0 +1,9 @@
+packages:
+  - apps/*
+  - packages/*
+
+# pnpm blocks dependency install scripts by default: list each one explicitly.
+allowBuilds:
+  esbuild: true
+  # Prebuilt binaries ship as optional dependencies; the script only compiles from source as a fallback.
+  '@parcel/watcher': false

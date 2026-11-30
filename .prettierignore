@@ -1,0 +1,10 @@
+pnpm-lock.yaml
+dist/
+coverage/
+.turbo/
+.expo/
+expo-env.d.ts
+apps/mobile/ios/
+apps/mobile/android/
+# Hand-written documentation: keep the authors' formatting.
+*.md
