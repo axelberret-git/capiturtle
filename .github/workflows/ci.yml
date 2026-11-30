@@ -5,7 +5,6 @@ on:
     branches: [main]
   push:
     branches: [main]
-  workflow_dispatch:
 
 # A new push on the same branch cancels the run in progress.
 concurrency:
@@ -53,6 +52,8 @@ jobs:
         run: pnpm format:check
 
       - name: Lint, typecheck and test affected packages
-        # On a pull request, only the packages changed since the base branch
-        # (and the packages that depend on them) are checked.
+        # Only the packages changed since the base (and the packages that depend on them)
+        # are checked: the PR base branch, or the previous commit on a push to main.
+        env:
+          TURBO_SCM_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
         run: pnpm turbo run lint lint:root typecheck test --affected --ui=stream
