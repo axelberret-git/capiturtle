@@ -312,7 +312,8 @@ capiturtle/
 │   ├── docker-compose.yml     # Production
 │   ├── docker-compose.dev.yml # Services locaux (Postgres, Valkey)
 │   ├── Caddyfile
-│   └── scripts/               # Sauvegarde, restauration, déploiement
+│   ├── README.md              # Préparation de la VM
+│   └── scripts/               # Provisionnement, sauvegarde, déploiement
 ├── docs/
 │   ├── assets/                # Logo, captures
 │   └── adr/                   # Décisions d'architecture
@@ -408,6 +409,7 @@ Toutes les variables sont listées dans `.env.example`. Aucun secret n'est versi
 - Docker et Docker Compose installés sur la VM.
 - Services : `caddy`, `api`, `worker`, `web`, `postgres`, `valkey`, `gotenberg`.
 - Seuls les ports 80 et 443 sont exposés publiquement (Caddy).
+- Préparation de la VM (utilisateur `deploy`, SSH par clé, UFW, fail2ban, Docker) : voir [`infra/README.md`](infra/README.md).
 
 ### Pipeline CI/CD (GitHub Actions)
 
