@@ -6,6 +6,7 @@ L'application de production tourne sur une **VM Ubuntu Server LTS** hébergée s
 | -------------------------------------------------- | ------------------------------------------------------------------ |
 | [`scripts/provision.sh`](scripts/provision.sh)     | Durcit la VM et installe Docker. Idempotent : on peut le relancer. |
 | `docker-compose.yml`, `Caddyfile` (CAP-20)         | Stack de production : Caddy, API, worker, web, PostgreSQL, Valkey… |
+| [`docker-compose.dev.yml`](docker-compose.dev.yml) | Développement local : PostgreSQL et Valkey seulement.              |
 | `scripts/` : sauvegarde et déploiement (CAP-22/23) | Scripts d'exploitation, ajoutés avec leurs tickets.                |
 
 ## Ce que fait le script de provisionnement
