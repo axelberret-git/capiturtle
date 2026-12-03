@@ -341,9 +341,34 @@ cd capiturtle
 pnpm install
 cp .env.example .env              # puis renseigner les valeurs
 
-docker compose -f infra/docker-compose.dev.yml up -d   # Postgres + Valkey
+docker compose -f infra/docker-compose.dev.yml up -d --wait   # Postgres + Valkey
 pnpm db:migrate                   # Applique les migrations
 pnpm dev                          # Lance l'API, le worker et l'app Expo
+```
+
+### Services locaux (Docker)
+
+En local, Docker ne fait tourner que PostgreSQL et Valkey. L'API, le worker et l'app Expo tournent directement sur la machine (`pnpm dev`), pour le rechargement à chaud et Expo Go.
+
+| Service    | Image                    | Port             | Volume                  |
+| ---------- | ------------------------ | ---------------- | ----------------------- |
+| PostgreSQL | `postgres:19-alpine`     | `127.0.0.1:5432` | `capiturtle_pg_dev`     |
+| Valkey     | `valkey/valkey:9-alpine` | `127.0.0.1:6379` | `capiturtle_valkey_dev` |
+
+Les versions majeures sont figées : le compose de production reprend les mêmes. Les ports ne sont liés qu'à `127.0.0.1`, donc inaccessibles depuis le réseau. Les identifiants de développement (`capiturtle` / `capiturtle`, base `capiturtle`) correspondent à `DATABASE_URL` et `VALKEY_URL` dans `.env.example`.
+
+```bash
+# Démarrer et attendre que les healthchecks passent
+docker compose -f infra/docker-compose.dev.yml up -d --wait
+
+# Vérifier l'état
+docker compose -f infra/docker-compose.dev.yml ps
+
+# Arrêter (les données sont conservées)
+docker compose -f infra/docker-compose.dev.yml down
+
+# Remettre à zéro : ⚠️ efface toutes les données locales (base et cache)
+docker compose -f infra/docker-compose.dev.yml down -v
 ```
 
 ### Commandes utiles

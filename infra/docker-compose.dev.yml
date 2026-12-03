@@ -1,0 +1,53 @@
+# Local development services: PostgreSQL and Valkey only.
+# The API, the worker and the Expo app run on the host (`pnpm dev`).
+# Production services (caddy, api, worker, web, gotenberg) live in
+# docker-compose.yml (CAP-20), which must use the same major versions.
+#
+# Start:  docker compose -f infra/docker-compose.dev.yml up -d --wait
+# Stop:   docker compose -f infra/docker-compose.dev.yml down
+# Reset:  docker compose -f infra/docker-compose.dev.yml down -v  (deletes local data)
+
+name: capiturtle-dev
+
+services:
+  postgres:
+    image: postgres:19-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: capiturtle
+      POSTGRES_PASSWORD: capiturtle
+      POSTGRES_DB: capiturtle
+    ports:
+      # Bound to loopback only: never reachable from the network.
+      - '127.0.0.1:5432:5432'
+    volumes:
+      # Since PostgreSQL 18 the image stores data in a versioned
+      # subdirectory, so the volume is mounted on the parent directory.
+      - pg_dev:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U capiturtle -d capiturtle']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  valkey:
+    image: valkey/valkey:9-alpine
+    restart: unless-stopped
+    ports:
+      # Bound to loopback only: never reachable from the network.
+      - '127.0.0.1:6379:6379'
+    volumes:
+      - valkey_dev:/data
+    healthcheck:
+      test: ['CMD-SHELL', 'valkey-cli ping | grep -q PONG']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+volumes:
+  pg_dev:
+    name: capiturtle_pg_dev
+  valkey_dev:
+    name: capiturtle_valkey_dev
