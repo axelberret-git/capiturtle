@@ -1,0 +1,32 @@
+{
+  "Meta Data": {
+    "1. Information": "Daily Prices (open, high, low, close) and Volumes",
+    "2. Symbol": "CW8.PAR",
+    "3. Last Refreshed": "2026-12-22",
+    "4. Output Size": "Compact",
+    "5. Time Zone": "US/Eastern"
+  },
+  "Time Series (Daily)": {
+    "2026-12-22": {
+      "1. open": "710.7000",
+      "2. high": "710.7000",
+      "3. low": "706.2900",
+      "4. close": "707.5400",
+      "5. volume": "6385"
+    },
+    "2026-12-21": {
+      "1. open": "693.8600",
+      "2. high": "693.8600",
+      "3. low": "693.8600",
+      "4. close": "693.8600",
+      "5. volume": "8223"
+    },
+    "2026-08-05": {
+      "1. open": "699.8900",
+      "2. high": "701.3300",
+      "3. low": "697.2700",
+      "4. close": "697.7700",
+      "5. volume": "9032"
+    }
+  }
+}
