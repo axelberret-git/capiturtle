@@ -75,9 +75,9 @@ describe('AlphaVantageProvider', () => {
       const { provider } = setup(fetchFn);
 
       await expect(provider.getDailyHistory('CW8.PAR')).resolves.toEqual([
-        { date: '2026-12-18', close: '603.0050' },
-        { date: '2026-12-19', close: '608.1000' },
-        { date: '2026-12-22', close: '614.3300' },
+        { date: '2026-08-05', close: '697.7700' },
+        { date: '2026-12-21', close: '693.8600' },
+        { date: '2026-12-22', close: '707.5400' },
       ]);
     });
 
@@ -144,9 +144,10 @@ describe('AlphaVantageProvider', () => {
       const { provider } = setup(fetchFn);
 
       await expect(provider.getWeeklyHistory('CW8.PAR')).resolves.toEqual([
-        { date: '2009-07-10', close: '100.5000' },
-        { date: '2026-12-19', close: '608.1000' },
-        { date: '2026-12-22', close: '614.3300' },
+        { date: '2009-07-20', close: '85.1500' },
+        { date: '2026-12-18', close: '693.8600' },
+        // Current, unfinished week: dated on its last session, a Tuesday here.
+        { date: '2026-12-22', close: '707.5400' },
       ]);
 
       const url = requestedUrl(fetchFn);
@@ -157,19 +158,21 @@ describe('AlphaVantageProvider', () => {
   });
 
   describe('searchSymbols', () => {
-    it('maps the best matches', async () => {
+    it('maps every match, in the provider order', async () => {
       const fetchFn = scriptedFetch(json(fixture('search-spea')));
       const { provider } = setup(fetchFn);
 
-      await expect(provider.searchSymbols('SPEA')).resolves.toEqual([
-        {
-          symbol: 'SPEA.PAR',
-          name: 'iShares S&P 500 Swap PEA UCITS ETF',
-          type: 'ETF',
-          region: 'Paris',
-          currency: 'EUR',
-        },
-      ]);
+      const matches = await provider.searchSymbols('SPEA');
+
+      // The provider does not rank the expected asset first: SPEA.FRK (Saipem) comes before.
+      expect(matches.map((match) => match.symbol)).toEqual(['SPEA.FRK', 'SPEA.PAR', 'SPRX']);
+      expect(matches[1]).toEqual({
+        symbol: 'SPEA.PAR',
+        name: 'iShares S&P 500 Swap PEA UCITS ETF EUR (Acc)',
+        type: 'ETF',
+        region: 'Paris',
+        currency: 'EUR',
+      });
 
       const url = requestedUrl(fetchFn);
       expect(url.searchParams.get('function')).toBe('SYMBOL_SEARCH');
@@ -227,7 +230,12 @@ describe('AlphaVantageProvider', () => {
       ['a daily quota notice', json(fixture('information-daily-quota')), QuotaExceededError],
       ['a burst limit notice', json(fixture('information-burst-limit')), QuotaExceededError],
       ['an HTTP 429', json('{}', 429), QuotaExceededError],
-      ['a premium notice', json(fixture('information-premium')), ProviderRestrictedError],
+      ['a premium endpoint notice', json(fixture('information-premium')), ProviderRestrictedError],
+      [
+        'a premium feature notice',
+        json(fixture('information-premium-feature')),
+        ProviderRestrictedError,
+      ],
       ['an unknown notice', json('{"Information":"Something new."}'), ProviderRestrictedError],
       ['an invalid API key', json(fixture('error-invalid-api-key')), ProviderRestrictedError],
       ['an unknown symbol', json(fixture('error-unknown-symbol')), UnknownSymbolError],
