@@ -1,0 +1,31 @@
+{
+  "Meta Data": {
+    "1. Information": "Weekly Prices (open, high, low, close) and Volumes",
+    "2. Symbol": "CW8.PAR",
+    "3. Last Refreshed": "2026-12-22",
+    "4. Time Zone": "Europe/Paris"
+  },
+  "Weekly Time Series": {
+    "2026-12-22": {
+      "1. open": "609.0000",
+      "2. high": "615.9000",
+      "3. low": "608.0000",
+      "4. close": "614.3300",
+      "5. volume": "22221"
+    },
+    "2026-12-19": {
+      "1. open": "598.0000",
+      "2. high": "609.0000",
+      "3. low": "597.0000",
+      "4. close": "608.1000",
+      "5. volume": "51234"
+    },
+    "2009-07-10": {
+      "1. open": "100.0000",
+      "2. high": "101.2000",
+      "3. low": "99.1000",
+      "4. close": "100.5000",
+      "5. volume": "1000"
+    }
+  }
+}
