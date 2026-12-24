@@ -3,9 +3,12 @@ import { sql } from 'drizzle-orm';
 import {
   char,
   check,
+  date,
   index,
+  numeric,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   unique,
@@ -59,3 +62,63 @@ export const assets = pgTable(
 
 export type AssetRow = typeof assets.$inferSelect;
 export type NewAssetRow = typeof assets.$inferInsert;
+
+export const PRICE_GRANULARITIES = ['daily', 'weekly'] as const;
+export type PriceGranularity = (typeof PRICE_GRANULARITIES)[number];
+export const priceGranularity = pgEnum('price_granularity', PRICE_GRANULARITIES);
+
+/**
+ * Raw closes as the provider sent them, in three layers (ADR 0002, ADR 0007):
+ * weekly since the listing, daily over the last 100 sessions, then one daily
+ * close accumulated per session. Prices only, never performances.
+ *
+ * A weekly row survives only as the latest row of its ISO week: a daily close
+ * on the same date turns it into a daily row, a later close of the same week
+ * removes it. Never corrected in place: see `assetPriceCorrections`.
+ */
+export const assetPrices = pgTable(
+  'asset_prices',
+  {
+    assetId: uuid('asset_id')
+      .notNull()
+      .references(() => assets.id, { onDelete: 'restrict' }),
+    /** Trading date of the exchange. Read as a YYYY-MM-DD string, never a Date. */
+    date: date('date', { mode: 'string' }).notNull(),
+    /** Exact decimal, read as a string; unconstrained scale keeps "707.5400". */
+    close: numeric('close').notNull(),
+    granularity: priceGranularity('granularity').notNull(),
+    fetchedAt: timestamp('fetched_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ name: 'asset_prices_pkey', columns: [table.assetId, table.date] }),
+    check('asset_prices_close_positive', sql`${table.close} > 0`),
+  ],
+);
+
+/**
+ * Manual corrections of an erroneous raw close (never a share split: splits
+ * adjust quantities, not prices). Imports never write here, so a correction
+ * survives every reload of the last 100 sessions. Effective close:
+ * the correction when there is one, the raw close otherwise.
+ */
+export const assetPriceCorrections = pgTable(
+  'asset_price_corrections',
+  {
+    assetId: uuid('asset_id')
+      .notNull()
+      .references(() => assets.id, { onDelete: 'restrict' }),
+    date: date('date', { mode: 'string' }).notNull(),
+    close: numeric('close').notNull(),
+    reason: text('reason').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [
+    primaryKey({ name: 'asset_price_corrections_pkey', columns: [table.assetId, table.date] }),
+    check('asset_price_corrections_close_positive', sql`${table.close} > 0`),
+    check('asset_price_corrections_reason_not_blank', sql`btrim(${table.reason}) <> ''`),
+  ],
+);

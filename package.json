@@ -18,7 +18,9 @@
     "format:check": "prettier --check .",
     "db:generate": "turbo run db:generate --ui=stream --output-logs=new-only",
     "db:migrate": "turbo run db:migrate --ui=stream --output-logs=new-only",
-    "db:seed": "turbo run db:seed --ui=stream --output-logs=new-only"
+    "db:seed": "turbo run db:seed --ui=stream --output-logs=new-only",
+    "prices:correct": "turbo run prices:correct --ui=stream --output-logs=new-only",
+    "prices:jumps": "turbo run prices:jumps --ui=stream --output-logs=new-only"
   },
   "devDependencies": {
     "@capiturtle/config": "workspace:*",
