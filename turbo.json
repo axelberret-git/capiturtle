@@ -20,7 +20,21 @@
     "test": {
       "dependsOn": ["^build"],
       "outputs": [],
-      "passThroughEnv": ["VALKEY_URL"]
+      "passThroughEnv": ["VALKEY_URL", "DATABASE_URL"]
+    },
+    "db:generate": {
+      "dependsOn": ["^build"],
+      "cache": false
+    },
+    "db:migrate": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "passThroughEnv": ["DATABASE_URL"]
+    },
+    "db:seed": {
+      "dependsOn": ["^build", "db:migrate"],
+      "cache": false,
+      "passThroughEnv": ["DATABASE_URL"]
     },
     "//#lint:root": {}
   }
