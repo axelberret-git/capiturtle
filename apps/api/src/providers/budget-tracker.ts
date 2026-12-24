@@ -6,7 +6,11 @@
  */
 export type QuotaScope = 'minute' | 'day';
 
-export type BudgetDecision = { allowed: true } | { allowed: false; scope: QuotaScope };
+export type BudgetDecision =
+  | { allowed: true }
+  /** `retryAfterMs`: how long to wait before the minute budget allows a request again. */
+  | { allowed: false; scope: 'minute'; retryAfterMs?: number }
+  | { allowed: false; scope: 'day' };
 
 export interface BudgetTracker {
   /** Consumes `cost` requests if the budget allows it. Called before every HTTP attempt. */

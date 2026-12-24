@@ -21,6 +21,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
+    # Real Valkey for the integration tests of the request budget (Lua scripts).
+    # Same image as infra/docker-compose.dev.yml.
+    services:
+      valkey:
+        image: valkey/valkey:9-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "valkey-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -55,5 +68,6 @@ jobs:
         # Only the packages changed since the base (and the packages that depend on them)
         # are checked: the PR base branch, or the previous commit on a push to main.
         env:
+          VALKEY_URL: redis://localhost:6379
           TURBO_SCM_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
         run: pnpm turbo run lint lint:root typecheck test --affected --ui=stream

@@ -26,12 +26,17 @@ export class QuotaExceededError extends MarketDataError {
   readonly code = 'QUOTA_EXCEEDED';
   override readonly name = 'QuotaExceededError';
 
+  /** Set when our minute budget knows how long to wait. */
+  readonly retryAfterMs: number | undefined;
+
   constructor(
     readonly scope: QuotaScope,
     readonly source: QuotaSource,
     detail?: string,
+    retryAfterMs?: number,
   ) {
     super(`Market data quota exceeded (${scope}, ${source})${detail ? `: ${detail}` : ''}`);
+    this.retryAfterMs = retryAfterMs;
   }
 }
 
