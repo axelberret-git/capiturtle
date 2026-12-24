@@ -1,6 +1,6 @@
 # ADR 0007 — Historique des cours : granularités, corrections et écarts
 
-- **Statut :** proposé
+- **Statut :** accepté
 - **Date :** 2026-12-24
 - **Ticket :** CAP-28
 
