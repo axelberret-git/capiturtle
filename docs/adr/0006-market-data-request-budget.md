@@ -1,6 +1,6 @@
 # ADR 0006 — Budget de requêtes : remise à zéro, espacement et administration
 
-- **Statut :** proposé
+- **Statut :** accepté
 - **Date :** 2026-12-24
 - **Ticket :** CAP-26
 

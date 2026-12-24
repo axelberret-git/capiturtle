@@ -9,4 +9,4 @@ Chaque décision structurante est consignée dans un ADR (_Architecture Decision
 | [0003](0003-performance-methodology.md)    | Méthodologie de calcul : PRU et performance (Dietz modifiée)   | Accepté |
 | [0004](0004-monorepo-pnpm-turborepo.md)    | Monorepo pnpm + Turborepo                                      | Accepté |
 | [0005](0005-shared-quality-config.md)      | Configuration qualité partagée (TypeScript, ESLint, Prettier)  | Accepté |
-| [0006](0006-market-data-request-budget.md) | Budget de requêtes : remise à zéro, espacement, administration | Proposé |
+| [0006](0006-market-data-request-budget.md) | Budget de requêtes : remise à zéro, espacement, administration | Accepté |
