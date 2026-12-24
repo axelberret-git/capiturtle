@@ -73,6 +73,25 @@ L'[ADR 0002](0002-market-data-cache-budget.md) fixe un historique en trois couch
 - Le signal part quand un cours est inséré, quand un cours brut change, quand un point hebdomadaire est supprimé, et quand une correction est ajoutée, supprimée ou change de cours.
 - Il ne part pas pour un changement de granularité seul, ni pour une modification de la seule raison d'une correction.
 
+## Vérification sur les vraies données (2026-12-24)
+
+Import réel de `CW8.PAR` (Amundi MSCI World, Euronext Paris), lancé à la main, pour 4 requêtes du budget.
+
+| Constat                 | Détail                                                                                                                                                                                                                                                      |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Historique hebdomadaire | 921 points reçus, du 20/07/2009 au 23/12/2026 ; 901 conservés                                                                                                                                                                                               |
+| Date d'une semaine      | Son dernier jour d'échanges : 826 vendredis, 49 jeudis, 19 mercredis, 5 mardis, 2 lundis                                                                                                                                                                    |
+| Semaines vides          | Jusqu'à 21 jours sans aucun point en 2009-2010 : l'ETF ne s'échangeait pas toutes les semaines                                                                                                                                                              |
+| Semaines en double      | 20 semaines ISO avec deux points, toujours un lundi ou un mardi suivi d'un jeudi ou d'un vendredi : autour de Noël et du Nouvel An (2012, 2013, 2014, 2019, 2024) et en 2009-2011. Alpha Vantage semble couper la semaine quand les échanges s'interrompent |
+| Historique quotidien    | 100 séances, du 06/08 au 23/12/2026 : 79 cours insérés, 21 points hebdomadaires passés en `daily`, aucun supprimé. Chaque point hebdomadaire de la période tombe à la date d'une séance                                                                     |
+| Écarts de plus de 30 %  | Aucun sur 17 ans d'historique                                                                                                                                                                                                                               |
+| Requête trop rapprochée | Une requête envoyée plus d'une seconde après la précédente a été refusée (« 1 request per second »). Elle est passée avec 5 s d'attente. L'import refusé n'a rien écrit                                                                                     |
+
+Les règles de cet ADR s'appliquent sans changement :
+
+- **Semaines en double :** la règle « le dernier cours de la semaine ISO » garde la vraie clôture de fin de semaine et supprime le point de début de semaine. Le premier import a donc supprimé 20 points. Un rejeu les ignore, et ne change plus rien.
+- **Passage au quotidien :** une date hebdomadaire est la dernière séance de sa semaine, donc la même date qu'un cours quotidien. Le passage se fait par conversion, sans suppression.
+
 ## Conséquences
 
 - **Plus simple :** les règles tiennent dans quelques requêtes SQL atomiques, rejouables sans effet. Les corrections survivent à tous les imports, et aucun cours ne passe jamais par un flottant.
@@ -80,5 +99,7 @@ L'[ADR 0002](0002-market-data-cache-budget.md) fixe un historique en trois couch
 - **PostgreSQL 18 au minimum**, pour `RETURNING old/new`. Le projet utilise PostgreSQL 19 en local et en CI ; la production (CAP-20) doit garder la même version majeure.
 - **Correction orpheline :** si un point hebdomadaire corrigé est remplacé par un cours plus récent de sa semaine, sa correction est ignorée et un log `warn` (`market_data.price.correction_orphaned`) le signale. Le cas reste rare : le point de la semaine en cours n'a guère de raison d'être corrigé.
 - **Détection de trou prudente :** la règle exige que les séances reçues recouvrent le dernier cours quotidien connu. Sans calendrier de bourse, deux séries simplement adjacentes sont donc signalées comme un trou. Relancer l'import hebdomadaire coûte une requête.
+- **Écart réel sur l'historique ancien :** l'[ADR 0003](0003-performance-methodology.md) annonce « au plus une semaine d'écart » au-delà des 100 dernières séances. Sur un actif peu échangé, la dernière clôture connue peut dater de **trois semaines** : c'était le cas de CW8 en 2009-2010. C'est à prendre en compte par CAP-44, et à afficher dans la méthodologie du rapport PDF.
+- **Espacement des requêtes :** l'écart minimal de 1 s de l'[ADR 0006](0006-market-data-request-budget.md) ne suffit pas toujours. Un refus « minute » du fournisseur n'indique pas combien de temps attendre. Le réglage `MARKET_DATA_MIN_INTERVAL_MS` et l'attente du worker sont à revoir dans CAP-27 ou dans un ADR qui remplace l'ADR 0006. Cet ADR ne change rien au budget.
 - **Faux positifs possibles :** sur un historique hebdomadaire, un seuil de 30 % peut signaler un krach réel. Le seuil est configurable, et rien n'est jamais corrigé automatiquement.
 - **À réexaminer** avec le ticket des divisions de parts, et quand CAP-44 lira l'historique.
