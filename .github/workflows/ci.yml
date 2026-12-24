@@ -21,8 +21,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
-    # Real Valkey for the integration tests of the request budget (Lua scripts).
-    # Same image as infra/docker-compose.dev.yml.
+    # Real services for the integration tests: Valkey for the request budget
+    # (Lua scripts), PostgreSQL for the schema and its migrations. Same images
+    # as infra/docker-compose.dev.yml.
     services:
       valkey:
         image: valkey/valkey:9-alpine
@@ -30,6 +31,20 @@ jobs:
           - 6379:6379
         options: >-
           --health-cmd "valkey-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      postgres:
+        image: postgres:19-alpine
+        env:
+          # CI-only credentials: a throwaway database, never a secret.
+          POSTGRES_USER: capiturtle
+          POSTGRES_PASSWORD: capiturtle
+          POSTGRES_DB: capiturtle
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U capiturtle -d capiturtle"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
@@ -64,10 +79,22 @@ jobs:
       - name: Check formatting
         run: pnpm format:check
 
+      - name: Check migrations match the Drizzle schema
+        # Fails when the schema changed without `pnpm db:generate`.
+        run: |
+          pnpm db:generate
+          changes="$(git status --porcelain apps/api/drizzle)"
+          if [ -n "$changes" ]; then
+            echo "$changes"
+            echo "::error::Migrations are out of date. Run pnpm db:generate and commit the result."
+            exit 1
+          fi
+
       - name: Lint, typecheck and test affected packages
         # Only the packages changed since the base (and the packages that depend on them)
         # are checked: the PR base branch, or the previous commit on a push to main.
         env:
           VALKEY_URL: redis://localhost:6379
+          DATABASE_URL: postgres://capiturtle:capiturtle@localhost:5432/capiturtle
           TURBO_SCM_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
         run: pnpm turbo run lint lint:root typecheck test --affected --ui=stream

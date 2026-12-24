@@ -306,8 +306,9 @@ capiturtle/
 │       │   ├── reports/       # Templates HTML des rapports PDF
 │       │   ├── providers/     # alpha-vantage, openfigi (MarketDataProvider)
 │       │   ├── jobs/          # Worker BullMQ : rafraîchissement, clôtures
-│       │   ├── db/            # Schéma Drizzle et migrations
+│       │   ├── db/            # Schéma Drizzle, migrations, seed
 │       │   └── lib/           # Cache, budget de requêtes, logs
+│       ├── drizzle/           # Migrations SQL générées (versionnées)
 │       └── Dockerfile
 ├── packages/
 │   ├── shared/                # Types et schémas Zod partagés
@@ -348,6 +349,7 @@ cp .env.example .env              # puis renseigner les valeurs
 
 docker compose -f infra/docker-compose.dev.yml up -d --wait   # Postgres + Valkey
 pnpm db:migrate                   # Applique les migrations
+pnpm db:seed                      # Facultatif : quelques ETF de test
 pnpm dev                          # Lance l'API, le worker et l'app Expo
 ```
 
@@ -376,6 +378,20 @@ docker compose -f infra/docker-compose.dev.yml down
 docker compose -f infra/docker-compose.dev.yml down -v
 ```
 
+### Base de données
+
+Le schéma Drizzle vit dans `apps/api/src/db/schema.ts`. Après une modification :
+
+```bash
+pnpm db:generate -- --name add_watchlist   # Écrit apps/api/drizzle/XXXX_add_watchlist.sql
+pnpm db:migrate                            # L'applique sur DATABASE_URL
+```
+
+- La migration générée se relit puis se commite avec le schéma. La CI échoue si le schéma a changé sans migration.
+- `pnpm db:seed` insère quelques ETF S&P 500 et MSCI World cotés sur Euronext Paris. Il est idempotent : un actif déjà présent n'est ni dupliqué ni modifié.
+- Les commandes lisent `DATABASE_URL` dans `.env`, ou dans l'environnement s'il la définit déjà.
+- Les tests d'intégration créent une base éphémère par fichier de test sur ce même serveur, puis la suppriment.
+
 ### Commandes utiles
 
 | Commande           | Effet                                                     |
@@ -388,6 +404,7 @@ docker compose -f infra/docker-compose.dev.yml down -v
 | `pnpm format`      | Formate le code avec Prettier (`pnpm format:check` en CI) |
 | `pnpm db:generate` | Génère une migration depuis le schéma Drizzle             |
 | `pnpm db:migrate`  | Applique les migrations                                   |
+| `pnpm db:seed`     | Applique les migrations puis insère les données de test   |
 
 ---
 
