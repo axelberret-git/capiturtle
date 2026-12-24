@@ -36,6 +36,16 @@
       "cache": false,
       "passThroughEnv": ["DATABASE_URL"]
     },
+    "prices:correct": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "passThroughEnv": ["DATABASE_URL", "MARKET_DATA_PRICE_JUMP_THRESHOLD"]
+    },
+    "prices:jumps": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "passThroughEnv": ["DATABASE_URL", "MARKET_DATA_PRICE_JUMP_THRESHOLD"]
+    },
     "//#lint:root": {}
   }
 }

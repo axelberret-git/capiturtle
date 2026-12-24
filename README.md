@@ -242,6 +242,20 @@ L'investisseur long terme n'a pas besoin du temps réel : l'application travaill
 | Les 100 dernières séances        | Une clôture par séance                   | Inclus dans le job quotidien |
 | À partir de l'arrivée de l'actif | Chaque clôture quotidienne est conservée | Inclus dans le job quotidien |
 
+Règles de stockage ([ADR 0007](docs/adr/0007-price-history-storage.md)) :
+
+- On stocke les **cours bruts** du fournisseur, en décimal exact. Les performances ne sont jamais stockées.
+- Un cours quotidien remplace le point hebdomadaire de sa **semaine ISO**. Un point hebdomadaire n'écrase jamais un cours quotidien.
+- Rejouer un import ne change rien. Si plus de 100 séances ont été manquées, l'import quotidien le signale et l'historique hebdomadaire est rechargé pour combler le trou.
+- Un écart de plus de 30 % entre deux clôtures consécutives (`MARKET_DATA_PRICE_JUMP_THRESHOLD`) est signalé dans les logs, jamais corrigé automatiquement : une division de parts ou un cours erroné.
+- Un cours erroné se corrige à la main. La correction est stockée à part et survit aux imports suivants. Une division de parts ne se corrige pas sur les cours : elle ajustera les quantités et le PRU (ticket dédié).
+
+```bash
+pnpm prices:jumps -- --asset CW8.PAR        # Écarts anormaux sur tout l'historique
+pnpm prices:correct -- --asset CW8.PAR --date 2026-12-16 --close 690.50 --reason "Cours erroné"
+pnpm prices:correct -- --asset CW8.PAR --date 2026-12-16 --remove
+```
+
 Un actif téléchargé une fois sert à tous les utilisateurs qui le détiennent. Un **ordre antérieur**, même de plusieurs années, ne demande aucun téléchargement supplémentaire : l'historique hebdomadaire couvre déjà toute la vie de l'actif. La valorisation passée est simplement recalculée.
 
 ### Estimation de la consommation
@@ -394,17 +408,19 @@ pnpm db:migrate                            # L'applique sur DATABASE_URL
 
 ### Commandes utiles
 
-| Commande           | Effet                                                     |
-| ------------------ | --------------------------------------------------------- |
-| `pnpm dev`         | Lance tous les services en mode développement             |
-| `pnpm build`       | Construit tous les paquets                                |
-| `pnpm lint`        | Analyse statique                                          |
-| `pnpm typecheck`   | Vérification des types                                    |
-| `pnpm test`        | Tests unitaires et d'intégration                          |
-| `pnpm format`      | Formate le code avec Prettier (`pnpm format:check` en CI) |
-| `pnpm db:generate` | Génère une migration depuis le schéma Drizzle             |
-| `pnpm db:migrate`  | Applique les migrations                                   |
-| `pnpm db:seed`     | Applique les migrations puis insère les données de test   |
+| Commande              | Effet                                                     |
+| --------------------- | --------------------------------------------------------- |
+| `pnpm dev`            | Lance tous les services en mode développement             |
+| `pnpm build`          | Construit tous les paquets                                |
+| `pnpm lint`           | Analyse statique                                          |
+| `pnpm typecheck`      | Vérification des types                                    |
+| `pnpm test`           | Tests unitaires et d'intégration                          |
+| `pnpm format`         | Formate le code avec Prettier (`pnpm format:check` en CI) |
+| `pnpm db:generate`    | Génère une migration depuis le schéma Drizzle             |
+| `pnpm db:migrate`     | Applique les migrations                                   |
+| `pnpm db:seed`        | Applique les migrations puis insère les données de test   |
+| `pnpm prices:jumps`   | Liste les écarts anormaux de l'historique d'un actif      |
+| `pnpm prices:correct` | Corrige un cours erroné, ou supprime la correction        |
 
 ---
 
@@ -427,6 +443,7 @@ Toutes les variables sont listées dans `.env.example`. Aucun secret n'est versi
 | `MARKET_DATA_QUOTA_RESET_TIME`     | API, worker | Heure de remise à zéro du quota journalier du fournisseur (`00:00`)    |
 | `MARKET_DATA_QUOTA_RESET_TIMEZONE` | API, worker | Fuseau de cette heure (`America/New_York`)                             |
 | `ADMIN_API_TOKEN`                  | API         | Jeton des endpoints d'administration ; vide, ils répondent 404         |
+| `MARKET_DATA_PRICE_JUMP_THRESHOLD` | Worker      | Écart signalé entre deux clôtures consécutives (`0.30`, soit 30 %)     |
 | `MARKET_DATA_REFRESH_TIME`         | Worker      | Heure du rafraîchissement quotidien, heure de Paris (après la clôture) |
 | `OPENFIGI_API_KEY`                 | API         | Optionnelle, augmente les quotas OpenFIGI                              |
 | `DOMAIN`                           | Caddy       | Nom de domaine public                                                  |

@@ -10,3 +10,4 @@ Chaque décision structurante est consignée dans un ADR (_Architecture Decision
 | [0004](0004-monorepo-pnpm-turborepo.md)    | Monorepo pnpm + Turborepo                                      | Accepté |
 | [0005](0005-shared-quality-config.md)      | Configuration qualité partagée (TypeScript, ESLint, Prettier)  | Accepté |
 | [0006](0006-market-data-request-budget.md) | Budget de requêtes : remise à zéro, espacement, administration | Accepté |
+| [0007](0007-price-history-storage.md)      | Historique des cours : granularités, corrections et écarts     | Accepté |
