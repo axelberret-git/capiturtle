@@ -127,7 +127,12 @@ export class AlphaVantageProvider implements MarketDataProvider {
     for (let attempt = 1; attempt <= totalAttempts; attempt += 1) {
       const decision = await this.#budget.tryConsume(1);
       if (!decision.allowed) {
-        throw new QuotaExceededError(decision.scope, 'budget');
+        throw new QuotaExceededError(
+          decision.scope,
+          'budget',
+          undefined,
+          decision.scope === 'minute' ? decision.retryAfterMs : undefined,
+        );
       }
 
       const outcome = await this.#attempt(url.toString());

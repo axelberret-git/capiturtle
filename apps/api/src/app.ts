@@ -1,7 +1,13 @@
 import Fastify, { type FastifyServerOptions } from 'fastify';
 import { healthResponseSchema, type HealthResponse } from '@capiturtle/shared';
+import { registerAdminRoutes, type AdminRoutesOptions } from './routes/admin-market-data.js';
 
-export function buildApp(options: FastifyServerOptions = {}) {
+export interface AppDependencies {
+  /** Admin routes, registered only when an admin token is configured. */
+  admin?: AdminRoutesOptions;
+}
+
+export function buildApp(options: FastifyServerOptions = {}, dependencies: AppDependencies = {}) {
   const app = Fastify(options);
 
   app.get('/health', async (): Promise<HealthResponse> => {
@@ -11,6 +17,10 @@ export function buildApp(options: FastifyServerOptions = {}) {
       timestamp: new Date().toISOString(),
     });
   });
+
+  if (dependencies.admin) {
+    registerAdminRoutes(app, dependencies.admin);
+  }
 
   return app;
 }

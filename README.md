@@ -227,6 +227,10 @@ L'investisseur long terme n'a pas besoin du temps réel : l'application travaill
 | Limiteur par minute      | Un « token bucket » dans Valkey garantit de ne jamais dépasser la limite par minute.                                                                                                        |
 | Budget journalier        | Compteur de requêtes dans Valkey. Une requête qui dépasse le budget est reportée au lendemain, jamais abandonnée.                                                                           |
 | Priorité                 | Clôtures des actifs détenus, puis historique des nouveaux actifs, puis actifs seulement suivis.                                                                                             |
+| Espacement               | Au moins 1 seconde entre deux requêtes : le plan gratuit refuse les rafales.                                                                                                                |
+| Remise à zéro            | Le compteur journalier suit l'heure de remise à zéro du quota du fournisseur (configurable, minuit à New York par défaut), pas minuit à Paris.                                              |
+| Alerte de dépassement    | Quand les actifs à rafraîchir dépassent le budget quotidien, le worker écrit un log `warn` (`market_data.budget.over_daily_limit`) et l'endpoint d'administration le signale.               |
+| Administration           | `GET /admin/market-data/budget`, protégé par `ADMIN_API_TOKEN` : consommation du jour, requêtes en attente, alerte en cours. L'endpoint lit Valkey, il n'appelle jamais le fournisseur.     |
 | Recherche ISIN           | La correspondance ISIN → ticker passe par OpenFIGI, mise en cache 30 jours, sans consommer le budget Alpha Vantage.                                                                         |
 | Symbole fournisseur      | Chaque actif stocke son symbole Alpha Vantage (ex. `CW8.PAR`), dérivé du ticker et du code de place OpenFIGI par une table de correspondance (Euronext Paris → `.PAR`, Amsterdam → `.AMS`). |
 
@@ -391,22 +395,26 @@ docker compose -f infra/docker-compose.dev.yml down -v
 
 Toutes les variables sont listées dans `.env.example`. Aucun secret n'est versionné.
 
-| Variable                      | Service     | Description                                                            |
-| ----------------------------- | ----------- | ---------------------------------------------------------------------- |
-| `NODE_ENV`                    | API, worker | `development` ou `production`                                          |
-| `API_PORT`                    | API         | Port d'écoute de l'API                                                 |
-| `DATABASE_URL`                | API, worker | Connexion PostgreSQL                                                   |
-| `VALKEY_URL`                  | API, worker | Connexion Valkey                                                       |
-| `AUTH_SECRET`                 | API         | Clé de signature des sessions                                          |
-| `CORS_ORIGINS`                | API         | Origines autorisées (app web)                                          |
-| `ALPHA_VANTAGE_API_KEY`       | Worker      | Clé API Alpha Vantage                                                  |
-| `MARKET_DATA_DAILY_REQUESTS`  | Worker      | Budget journalier (25 en plan gratuit)                                 |
-| `MARKET_DATA_MINUTE_REQUESTS` | Worker      | Limite par minute (5 en plan gratuit)                                  |
-| `MARKET_DATA_REFRESH_TIME`    | Worker      | Heure du rafraîchissement quotidien, heure de Paris (après la clôture) |
-| `OPENFIGI_API_KEY`            | API         | Optionnelle, augmente les quotas OpenFIGI                              |
-| `DOMAIN`                      | Caddy       | Nom de domaine public                                                  |
-| `ACME_EMAIL`                  | Caddy       | E-mail pour les certificats Let's Encrypt                              |
-| `EXPO_PUBLIC_API_URL`         | App         | URL publique de l'API                                                  |
+| Variable                           | Service     | Description                                                            |
+| ---------------------------------- | ----------- | ---------------------------------------------------------------------- |
+| `NODE_ENV`                         | API, worker | `development` ou `production`                                          |
+| `API_PORT`                         | API         | Port d'écoute de l'API                                                 |
+| `DATABASE_URL`                     | API, worker | Connexion PostgreSQL                                                   |
+| `VALKEY_URL`                       | API, worker | Connexion Valkey                                                       |
+| `AUTH_SECRET`                      | API         | Clé de signature des sessions                                          |
+| `CORS_ORIGINS`                     | API         | Origines autorisées (app web)                                          |
+| `ALPHA_VANTAGE_API_KEY`            | Worker      | Clé API Alpha Vantage                                                  |
+| `MARKET_DATA_DAILY_REQUESTS`       | Worker      | Budget journalier (25 en plan gratuit)                                 |
+| `MARKET_DATA_MINUTE_REQUESTS`      | Worker      | Limite par minute (5 en plan gratuit)                                  |
+| `MARKET_DATA_MIN_INTERVAL_MS`      | Worker      | Écart minimal entre deux requêtes (1000 ms en plan gratuit)            |
+| `MARKET_DATA_QUOTA_RESET_TIME`     | API, worker | Heure de remise à zéro du quota journalier du fournisseur (`00:00`)    |
+| `MARKET_DATA_QUOTA_RESET_TIMEZONE` | API, worker | Fuseau de cette heure (`America/New_York`)                             |
+| `ADMIN_API_TOKEN`                  | API         | Jeton des endpoints d'administration ; vide, ils répondent 404         |
+| `MARKET_DATA_REFRESH_TIME`         | Worker      | Heure du rafraîchissement quotidien, heure de Paris (après la clôture) |
+| `OPENFIGI_API_KEY`                 | API         | Optionnelle, augmente les quotas OpenFIGI                              |
+| `DOMAIN`                           | Caddy       | Nom de domaine public                                                  |
+| `ACME_EMAIL`                       | Caddy       | E-mail pour les certificats Let's Encrypt                              |
+| `EXPO_PUBLIC_API_URL`              | App         | URL publique de l'API                                                  |
 
 ---
 

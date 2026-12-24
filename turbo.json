@@ -19,7 +19,8 @@
     },
     "test": {
       "dependsOn": ["^build"],
-      "outputs": []
+      "outputs": [],
+      "passThroughEnv": ["VALKEY_URL"]
     },
     "//#lint:root": {}
   }
