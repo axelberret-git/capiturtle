@@ -40,9 +40,30 @@ export async function createTestDatabase(): Promise<TestDatabase> {
   return {
     db: connection.db,
     async close() {
+      // pool.end() resolves before every backend has gone: FORCE could still
+      // terminate one (57P01), which pg reports as an error of the pool.
+      connection.pool.on('error', (error: Error & { code?: string }) => {
+        if (error.code !== ADMIN_SHUTDOWN) throw error;
+      });
       await connection.close();
+      await waitForBackendsToLeave(admin, name);
       await admin.query(`DROP DATABASE IF EXISTS "${name}" WITH (FORCE)`);
       await admin.end();
     },
   };
+}
+
+/** "terminating connection due to administrator command". */
+const ADMIN_SHUTDOWN = '57P01';
+
+/** Up to 2 s for the closed pool's backends to leave, so FORCE has nothing to kill. */
+async function waitForBackendsToLeave(admin: pg.Client, name: string): Promise<void> {
+  for (let attempt = 0; attempt < 40; attempt += 1) {
+    const result = await admin.query<{ count: string }>(
+      'select count(*)::text as count from pg_stat_activity where datname = $1',
+      [name],
+    );
+    if (result.rows[0]?.count === '0') return;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
 }
