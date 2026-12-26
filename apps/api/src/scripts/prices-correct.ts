@@ -2,9 +2,14 @@
 // `pnpm prices:correct -- --asset CW8.PAR --date 2026-12-16 --remove`
 // Corrects an erroneous raw close, or removes the correction. Not for share splits.
 import { parseArgs } from 'node:util';
+import { Redis } from 'ioredis';
 import { connectDatabase, readDatabaseUrl } from '../db/client.js';
+import { loadMarketDataBudgetConfig } from '../lib/market-data-budget/config.js';
+import { marketDataKeys } from '../lib/market-data-budget/keys.js';
 import { loadPriceHistoryConfig } from '../modules/prices/config.js';
 import { PriceCorrections } from '../modules/prices/price-corrections.js';
+import { QuoteCache } from '../modules/quotes/quote-cache.js';
+import { refreshQuoteOnChange } from '../modules/quotes/refresh-on-change.js';
 import { findAssetId, print, runCli, stderrLogger } from './cli.js';
 
 const { values } = parseArgs({
@@ -26,15 +31,19 @@ if (!asset || !date || (!remove && (!close || !reason))) {
 
 await runCli(async () => {
   const connection = connectDatabase(readDatabaseUrl());
+  const valkey = new Redis(loadMarketDataBudgetConfig().valkeyUrl);
   try {
     const assetId = await findAssetId(connection.db, asset);
     const corrections = new PriceCorrections({
       db: connection.db,
       logger: stderrLogger,
       jumpThreshold: loadPriceHistoryConfig().jumpThreshold,
-      // No worker yet: CAP-27 will queue the recalculation, CAP-44 will run it.
-      onHistoryChanged: ({ earliestChangedDate }) =>
-        print(`History changed from ${earliestChangedDate}: valuations must be recomputed.`),
+      // The Valkey quote follows the correction; CAP-44 will recompute valuations.
+      onHistoryChanged: refreshQuoteOnChange(
+        new QuoteCache({ db: connection.db, redis: valkey, keys: marketDataKeys() }),
+        ({ earliestChangedDate }) =>
+          print(`History changed from ${earliestChangedDate}: quote refreshed in Valkey.`),
+      ),
     });
     const result = remove
       ? await corrections.remove({ assetId, date })
@@ -42,5 +51,6 @@ await runCli(async () => {
     print(`Correction ${result.outcome}. Jumps around ${date}: ${result.jumps.length}.`);
   } finally {
     await connection.close();
+    await valkey.quit();
   }
 });

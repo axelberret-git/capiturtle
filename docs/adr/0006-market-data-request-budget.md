@@ -3,6 +3,7 @@
 - **Statut :** accepté
 - **Date :** 2026-12-24
 - **Ticket :** CAP-26
+- **Voir aussi :** l'[ADR 0008](0008-quote-refresh-worker.md) porte l'écart minimal par défaut à 13 s, après un refus du fournisseur observé lors de CAP-28.
 
 ## Contexte
 

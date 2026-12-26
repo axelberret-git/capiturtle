@@ -29,8 +29,12 @@ const envSchema = z.object({
   VALKEY_URL: z.string().min(1).default('redis://localhost:6379'),
   MARKET_DATA_DAILY_REQUESTS: positiveInt(25),
   MARKET_DATA_MINUTE_REQUESTS: positiveInt(5),
-  /** Free plan burst limit: about 1 request per second (observed in CAP-25). */
-  MARKET_DATA_MIN_INTERVAL_MS: nonNegativeInt(1_000),
+  /**
+   * Gap between two provider requests. The free plan announces "1 request per
+   * second" but refused a request sent more than 1 s after the previous one
+   * (CAP-28 real import): 13 s also spreads 5 requests over a minute (ADR 0008).
+   */
+  MARKET_DATA_MIN_INTERVAL_MS: nonNegativeInt(13_000),
   /**
    * When the provider resets its daily quota. Not documented by Alpha Vantage:
    * midnight in New York (the time zone its responses report) is the latest

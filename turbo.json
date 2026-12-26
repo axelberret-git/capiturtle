@@ -46,6 +46,17 @@
       "cache": false,
       "passThroughEnv": ["DATABASE_URL", "MARKET_DATA_PRICE_JUMP_THRESHOLD"]
     },
+    "worker:dev": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": ["DATABASE_URL", "VALKEY_URL", "ALPHA_VANTAGE_API_KEY", "MARKET_DATA_*"]
+    },
+    "market-data:refresh": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "passThroughEnv": ["VALKEY_URL"]
+    },
     "//#lint:root": {}
   }
 }

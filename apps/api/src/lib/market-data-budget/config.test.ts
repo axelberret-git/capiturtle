@@ -7,7 +7,7 @@ describe('loadMarketDataBudgetConfig', () => {
       valkeyUrl: 'redis://localhost:6379',
       dailyLimit: 25,
       minuteCapacity: 5,
-      minIntervalMs: 1_000,
+      minIntervalMs: 13_000,
       resetTime: '00:00',
       timeZone: 'America/New_York',
       adminApiToken: undefined,

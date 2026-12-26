@@ -8,6 +8,8 @@ export interface MarketDataKeys {
   pendingRequests: string;
   /** JSON: last over-budget alert, cleared once demand fits again. */
   overload: string;
+  /** JSON: latest effective close of an asset and its change (CAP-27, read by CAP-29). */
+  quote(assetId: string): string;
 }
 
 export const DEFAULT_KEY_PREFIX = 'capiturtle:market-data:';
@@ -18,5 +20,6 @@ export function marketDataKeys(prefix: string = DEFAULT_KEY_PREFIX): MarketDataK
     dailyCounter: (day) => `${prefix}budget:day:${day}`,
     pendingRequests: `${prefix}requests:pending`,
     overload: `${prefix}budget:overload`,
+    quote: (assetId) => `${prefix}quote:${assetId}`,
   };
 }
