@@ -7,6 +7,8 @@
     "build": "tsc -p tsconfig.build.json",
     "dev": "tsx watch --clear-screen=false src/server.ts",
     "start": "node dist/server.js",
+    "worker:dev": "tsx watch --clear-screen=false --env-file-if-exists=../../.env src/worker.ts",
+    "worker:start": "node dist/worker.js",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -14,14 +16,17 @@
     "db:migrate": "tsx --env-file-if-exists=../../.env src/db/migrate.ts",
     "db:seed": "tsx --env-file-if-exists=../../.env src/db/seed.ts",
     "prices:correct": "tsx --env-file-if-exists=../../.env src/scripts/prices-correct.ts",
-    "prices:jumps": "tsx --env-file-if-exists=../../.env src/scripts/prices-jumps.ts"
+    "prices:jumps": "tsx --env-file-if-exists=../../.env src/scripts/prices-jumps.ts",
+    "market-data:refresh": "tsx --env-file-if-exists=../../.env src/scripts/market-data-refresh.ts"
   },
   "dependencies": {
     "@capiturtle/shared": "workspace:*",
+    "bullmq": "^6.9.2",
     "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.10",
     "ioredis": "^6.2.0",
     "pg": "^8.23.1",
+    "pino": "^10.4.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

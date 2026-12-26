@@ -11,3 +11,4 @@ Chaque décision structurante est consignée dans un ADR (_Architecture Decision
 | [0005](0005-shared-quality-config.md)      | Configuration qualité partagée (TypeScript, ESLint, Prettier)  | Accepté |
 | [0006](0006-market-data-request-budget.md) | Budget de requêtes : remise à zéro, espacement, administration | Accepté |
 | [0007](0007-price-history-storage.md)      | Historique des cours : granularités, corrections et écarts     | Accepté |
+| [0008](0008-quote-refresh-worker.md)       | Worker de rafraîchissement des cours                           | Proposé |

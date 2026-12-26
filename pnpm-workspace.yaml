@@ -7,3 +7,5 @@ allowBuilds:
   esbuild: true
   # Prebuilt binaries ship as optional dependencies; the script only compiles from source as a fallback.
   '@parcel/watcher': false
+  # BullMQ's msgpackr accelerator: prebuilt binaries are optional dependencies, the script only compiles from source.
+  msgpackr-extract: false

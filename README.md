@@ -219,20 +219,24 @@ L'investisseur long terme n'a pas besoin du temps réel : l'application travaill
 
 ### Règles de rafraîchissement
 
-| Règle                    | Détail                                                                                                                                                                                      |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Actifs actifs uniquement | Seuls les actifs détenus ou suivis par au moins un utilisateur sont rafraîchis.                                                                                                             |
-| Une fois par jour        | Après la clôture de la place de cotation (Euronext : 17h30, heure de Paris), les jours de bourse.                                                                                           |
-| Rattrapage automatique   | Le job quotidien récupère les 100 dernières séances : un jour manqué (panne, jour férié) se comble au passage suivant.                                                                      |
-| Limiteur par minute      | Un « token bucket » dans Valkey garantit de ne jamais dépasser la limite par minute.                                                                                                        |
-| Budget journalier        | Compteur de requêtes dans Valkey. Une requête qui dépasse le budget est reportée au lendemain, jamais abandonnée.                                                                           |
-| Priorité                 | Clôtures des actifs détenus, puis historique des nouveaux actifs, puis actifs seulement suivis.                                                                                             |
-| Espacement               | Au moins 1 seconde entre deux requêtes : le plan gratuit refuse les rafales.                                                                                                                |
-| Remise à zéro            | Le compteur journalier suit l'heure de remise à zéro du quota du fournisseur (configurable, minuit à New York par défaut), pas minuit à Paris.                                              |
-| Alerte de dépassement    | Quand les actifs à rafraîchir dépassent le budget quotidien, le worker écrit un log `warn` (`market_data.budget.over_daily_limit`) et l'endpoint d'administration le signale.               |
-| Administration           | `GET /admin/market-data/budget`, protégé par `ADMIN_API_TOKEN` : consommation du jour, requêtes en attente, alerte en cours. L'endpoint lit Valkey, il n'appelle jamais le fournisseur.     |
-| Recherche ISIN           | La correspondance ISIN → ticker passe par OpenFIGI, mise en cache 30 jours, sans consommer le budget Alpha Vantage.                                                                         |
-| Symbole fournisseur      | Chaque actif stocke son symbole Alpha Vantage (ex. `CW8.PAR`), dérivé du ticker et du code de place OpenFIGI par une table de correspondance (Euronext Paris → `.PAR`, Amsterdam → `.AMS`). |
+| Règle                    | Détail                                                                                                                                                                                                                                            |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Actifs actifs uniquement | Seuls les actifs détenus ou suivis par au moins un utilisateur sont rafraîchis.                                                                                                                                                                   |
+| Une fois par jour        | À 22h, heure de Paris (`MARKET_DATA_REFRESH_TIME`), bien après la clôture d'Euronext (17h30), les jours de bourse. Les fermetures d'Euronext sont versionnées dans le code.                                                                       |
+| À jour                   | Un actif est à jour quand son dernier cours quotidien en base date au moins de la dernière séance clôturée. Une relance le même jour ne coûte rien ; un cours non encore publié est redemandé au passage suivant (log `market_data.quote.stale`). |
+| Un passage à la fois     | Le passage planifié et `pnpm market-data:refresh` passent par la même file BullMQ : jamais deux passages simultanés.                                                                                                                              |
+| Erreurs                  | Une erreur sur un actif n'arrête pas les autres. Le quota du jour ou une clé refusée arrêtent le passage ; les requêtes restantes attendent.                                                                                                      |
+| Dernier cours            | Écrit dans Valkey avec sa date, la clôture précédente et la variation, corrections comprises ([ADR 0008](docs/adr/0008-quote-refresh-worker.md)).                                                                                                 |
+| Rattrapage automatique   | Le job quotidien récupère les 100 dernières séances : un jour manqué (panne, jour férié) se comble au passage suivant.                                                                                                                            |
+| Limiteur par minute      | Un « token bucket » dans Valkey garantit de ne jamais dépasser la limite par minute.                                                                                                                                                              |
+| Budget journalier        | Compteur de requêtes dans Valkey. Une requête qui dépasse le budget est reportée au lendemain, jamais abandonnée.                                                                                                                                 |
+| Priorité                 | Clôtures des actifs détenus, puis historique des nouveaux actifs, puis actifs seulement suivis.                                                                                                                                                   |
+| Espacement               | Au moins 13 secondes entre deux requêtes : le plan gratuit refuse les rafales, même à plus d'une seconde d'écart.                                                                                                                                 |
+| Remise à zéro            | Le compteur journalier suit l'heure de remise à zéro du quota du fournisseur (configurable, minuit à New York par défaut), pas minuit à Paris.                                                                                                    |
+| Alerte de dépassement    | Quand les actifs à rafraîchir dépassent le budget quotidien, le worker écrit un log `warn` (`market_data.budget.over_daily_limit`) et l'endpoint d'administration le signale.                                                                     |
+| Administration           | `GET /admin/market-data/budget`, protégé par `ADMIN_API_TOKEN` : consommation du jour, requêtes en attente, alerte en cours. L'endpoint lit Valkey, il n'appelle jamais le fournisseur.                                                           |
+| Recherche ISIN           | La correspondance ISIN → ticker passe par OpenFIGI, mise en cache 30 jours, sans consommer le budget Alpha Vantage.                                                                                                                               |
+| Symbole fournisseur      | Chaque actif stocke son symbole Alpha Vantage (ex. `CW8.PAR`), dérivé du ticker et du code de place OpenFIGI par une table de correspondance (Euronext Paris → `.PAR`, Amsterdam → `.AMS`).                                                       |
 
 ### Historique des cours
 
@@ -364,12 +368,13 @@ cp .env.example .env              # puis renseigner les valeurs
 docker compose -f infra/docker-compose.dev.yml up -d --wait   # Postgres + Valkey
 pnpm db:migrate                   # Applique les migrations
 pnpm db:seed                      # Facultatif : quelques ETF de test
-pnpm dev                          # Lance l'API, le worker et l'app Expo
+pnpm dev                          # Lance l'API et l'app Expo
+pnpm worker:dev                   # Facultatif : le worker des cours (clé Alpha Vantage requise)
 ```
 
 ### Services locaux (Docker)
 
-En local, Docker ne fait tourner que PostgreSQL et Valkey. L'API, le worker et l'app Expo tournent directement sur la machine (`pnpm dev`), pour le rechargement à chaud et Expo Go.
+En local, Docker ne fait tourner que PostgreSQL et Valkey. L'API, le worker et l'app Expo tournent directement sur la machine (`pnpm dev`, plus `pnpm worker:dev` pour le worker), pour le rechargement à chaud et Expo Go. Le worker est lancé à part : il consomme le budget Alpha Vantage chaque soir de bourse.
 
 | Service    | Image                    | Port             | Volume                  |
 | ---------- | ------------------------ | ---------------- | ----------------------- |
@@ -408,19 +413,21 @@ pnpm db:migrate                            # L'applique sur DATABASE_URL
 
 ### Commandes utiles
 
-| Commande              | Effet                                                     |
-| --------------------- | --------------------------------------------------------- |
-| `pnpm dev`            | Lance tous les services en mode développement             |
-| `pnpm build`          | Construit tous les paquets                                |
-| `pnpm lint`           | Analyse statique                                          |
-| `pnpm typecheck`      | Vérification des types                                    |
-| `pnpm test`           | Tests unitaires et d'intégration                          |
-| `pnpm format`         | Formate le code avec Prettier (`pnpm format:check` en CI) |
-| `pnpm db:generate`    | Génère une migration depuis le schéma Drizzle             |
-| `pnpm db:migrate`     | Applique les migrations                                   |
-| `pnpm db:seed`        | Applique les migrations puis insère les données de test   |
-| `pnpm prices:jumps`   | Liste les écarts anormaux de l'historique d'un actif      |
-| `pnpm prices:correct` | Corrige un cours erroné, ou supprime la correction        |
+| Commande                   | Effet                                                                                 |
+| -------------------------- | ------------------------------------------------------------------------------------- |
+| `pnpm dev`                 | Lance tous les services en mode développement                                         |
+| `pnpm worker:dev`          | Lance le worker des cours (il appelle Alpha Vantage chaque soir de bourse)            |
+| `pnpm market-data:refresh` | Lance un passage de rafraîchissement maintenant, via le worker, et affiche le rapport |
+| `pnpm build`               | Construit tous les paquets                                                            |
+| `pnpm lint`                | Analyse statique                                                                      |
+| `pnpm typecheck`           | Vérification des types                                                                |
+| `pnpm test`                | Tests unitaires et d'intégration                                                      |
+| `pnpm format`              | Formate le code avec Prettier (`pnpm format:check` en CI)                             |
+| `pnpm db:generate`         | Génère une migration depuis le schéma Drizzle                                         |
+| `pnpm db:migrate`          | Applique les migrations                                                               |
+| `pnpm db:seed`             | Applique les migrations puis insère les données de test                               |
+| `pnpm prices:jumps`        | Liste les écarts anormaux de l'historique d'un actif                                  |
+| `pnpm prices:correct`      | Corrige un cours erroné, ou supprime la correction                                    |
 
 ---
 
@@ -428,27 +435,28 @@ pnpm db:migrate                            # L'applique sur DATABASE_URL
 
 Toutes les variables sont listées dans `.env.example`. Aucun secret n'est versionné.
 
-| Variable                           | Service     | Description                                                            |
-| ---------------------------------- | ----------- | ---------------------------------------------------------------------- |
-| `NODE_ENV`                         | API, worker | `development` ou `production`                                          |
-| `API_PORT`                         | API         | Port d'écoute de l'API                                                 |
-| `DATABASE_URL`                     | API, worker | Connexion PostgreSQL                                                   |
-| `VALKEY_URL`                       | API, worker | Connexion Valkey                                                       |
-| `AUTH_SECRET`                      | API         | Clé de signature des sessions                                          |
-| `CORS_ORIGINS`                     | API         | Origines autorisées (app web)                                          |
-| `ALPHA_VANTAGE_API_KEY`            | Worker      | Clé API Alpha Vantage                                                  |
-| `MARKET_DATA_DAILY_REQUESTS`       | Worker      | Budget journalier (25 en plan gratuit)                                 |
-| `MARKET_DATA_MINUTE_REQUESTS`      | Worker      | Limite par minute (5 en plan gratuit)                                  |
-| `MARKET_DATA_MIN_INTERVAL_MS`      | Worker      | Écart minimal entre deux requêtes (1000 ms en plan gratuit)            |
-| `MARKET_DATA_QUOTA_RESET_TIME`     | API, worker | Heure de remise à zéro du quota journalier du fournisseur (`00:00`)    |
-| `MARKET_DATA_QUOTA_RESET_TIMEZONE` | API, worker | Fuseau de cette heure (`America/New_York`)                             |
-| `ADMIN_API_TOKEN`                  | API         | Jeton des endpoints d'administration ; vide, ils répondent 404         |
-| `MARKET_DATA_PRICE_JUMP_THRESHOLD` | Worker      | Écart signalé entre deux clôtures consécutives (`0.30`, soit 30 %)     |
-| `MARKET_DATA_REFRESH_TIME`         | Worker      | Heure du rafraîchissement quotidien, heure de Paris (après la clôture) |
-| `OPENFIGI_API_KEY`                 | API         | Optionnelle, augmente les quotas OpenFIGI                              |
-| `DOMAIN`                           | Caddy       | Nom de domaine public                                                  |
-| `ACME_EMAIL`                       | Caddy       | E-mail pour les certificats Let's Encrypt                              |
-| `EXPO_PUBLIC_API_URL`              | App         | URL publique de l'API                                                  |
+| Variable                              | Service     | Description                                                                      |
+| ------------------------------------- | ----------- | -------------------------------------------------------------------------------- |
+| `NODE_ENV`                            | API, worker | `development` ou `production`                                                    |
+| `API_PORT`                            | API         | Port d'écoute de l'API                                                           |
+| `DATABASE_URL`                        | API, worker | Connexion PostgreSQL                                                             |
+| `VALKEY_URL`                          | API, worker | Connexion Valkey                                                                 |
+| `AUTH_SECRET`                         | API         | Clé de signature des sessions                                                    |
+| `CORS_ORIGINS`                        | API         | Origines autorisées (app web)                                                    |
+| `ALPHA_VANTAGE_API_KEY`               | Worker      | Clé API Alpha Vantage                                                            |
+| `MARKET_DATA_DAILY_REQUESTS`          | Worker      | Budget journalier (25 en plan gratuit)                                           |
+| `MARKET_DATA_MINUTE_REQUESTS`         | Worker      | Limite par minute (5 en plan gratuit)                                            |
+| `MARKET_DATA_MIN_INTERVAL_MS`         | Worker      | Écart minimal entre deux requêtes (13000 ms)                                     |
+| `MARKET_DATA_QUOTA_RESET_TIME`        | API, worker | Heure de remise à zéro du quota journalier du fournisseur (`00:00`)              |
+| `MARKET_DATA_QUOTA_RESET_TIMEZONE`    | API, worker | Fuseau de cette heure (`America/New_York`)                                       |
+| `ADMIN_API_TOKEN`                     | API         | Jeton des endpoints d'administration ; vide, ils répondent 404                   |
+| `MARKET_DATA_PRICE_JUMP_THRESHOLD`    | Worker      | Écart signalé entre deux clôtures consécutives (`0.30`, soit 30 %)               |
+| `MARKET_DATA_REFRESH_TIME`            | Worker      | Heure du rafraîchissement quotidien, heure de Paris, en semaine (`22:00`)        |
+| `MARKET_DATA_PROVIDER_RETRY_DELAY_MS` | Worker      | Attente avant un nouvel essai après un refus « minute » du fournisseur (`60000`) |
+| `OPENFIGI_API_KEY`                    | API         | Optionnelle, augmente les quotas OpenFIGI                                        |
+| `DOMAIN`                              | Caddy       | Nom de domaine public                                                            |
+| `ACME_EMAIL`                          | Caddy       | E-mail pour les certificats Let's Encrypt                                        |
+| `EXPO_PUBLIC_API_URL`                 | App         | URL publique de l'API                                                            |
 
 ---
 
