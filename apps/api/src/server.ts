@@ -1,22 +1,52 @@
-import { Redis } from 'ioredis';
 import { buildApp, type AppDependencies } from './app.js';
+import { connectDatabase, readDatabaseUrl } from './db/client.js';
+import { connectApiValkey } from './lib/api-valkey.js';
 import { readBudgetReport } from './lib/market-data-budget/budget-report.js';
 import { loadMarketDataBudgetConfig } from './lib/market-data-budget/config.js';
 import { marketDataKeys } from './lib/market-data-budget/keys.js';
 import { PendingRequestStore } from './lib/market-data-budget/pending-request-store.js';
 import { RequestScheduler } from './lib/market-data-budget/request-scheduler.js';
 import { ValkeyBudgetTracker } from './lib/market-data-budget/valkey-budget-tracker.js';
+import { QuoteCache } from './modules/quotes/quote-cache.js';
+import { QuoteReader } from './modules/quotes/quote-reader.js';
 
 const host = process.env.HOST ?? '0.0.0.0';
 const port = Number(process.env.PORT ?? 3000);
 
 const budgetConfig = loadMarketDataBudgetConfig();
-const dependencies: AppDependencies = {};
-let valkey: Redis | undefined;
+const database = connectDatabase(readDatabaseUrl());
+const keys = marketDataKeys();
+const dependencies: AppDependencies = {
+  // Never in production for now: the document lists every route.
+  openapi: process.env.NODE_ENV !== 'production',
+};
+
+// Late-bound: the app (and its logger) is built once the dependencies are ready.
+let log: {
+  info(details: object, message: string): void;
+  warn(details: object, message: string): void;
+} = {
+  info: () => undefined,
+  warn: () => undefined,
+};
+const logger = {
+  info: (details: object, message: string) => log.info(details, message),
+  warn: (details: object, message: string) => log.warn(details, message),
+};
+
+const valkey = connectApiValkey(budgetConfig.valkeyUrl, logger);
+const store = new PendingRequestStore(valkey, keys);
+
+dependencies.quotes = {
+  reader: new QuoteReader({
+    db: database.db,
+    cache: new QuoteCache({ db: database.db, redis: valkey, keys }),
+    store,
+    logger,
+  }),
+};
 
 if (budgetConfig.adminApiToken) {
-  valkey = new Redis(budgetConfig.valkeyUrl);
-  const keys = marketDataKeys();
   const tracker = new ValkeyBudgetTracker({
     redis: valkey,
     keys,
@@ -26,7 +56,6 @@ if (budgetConfig.adminApiToken) {
     resetTime: budgetConfig.resetTime,
     timeZone: budgetConfig.timeZone,
   });
-  const store = new PendingRequestStore(valkey, keys);
   // The API only reads: the scheduler's logger is never used here.
   const scheduler = new RequestScheduler({
     redis: valkey,
@@ -49,8 +78,10 @@ if (budgetConfig.adminApiToken) {
 }
 
 const app = buildApp({ logger: true }, dependencies);
+log = app.log;
 app.addHook('onClose', async () => {
-  await valkey?.quit();
+  valkey.disconnect();
+  await database.close();
 });
 
 try {

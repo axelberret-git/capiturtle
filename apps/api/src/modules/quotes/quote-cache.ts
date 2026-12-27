@@ -1,8 +1,8 @@
-import { sql } from 'drizzle-orm';
 import type { Redis } from 'ioredis';
 import { z } from 'zod';
 import type { Database } from '../../db/client.js';
 import type { MarketDataKeys } from '../../lib/market-data-budget/keys.js';
+import { readLatestQuotes, type LatestQuote } from './latest-quotes.js';
 
 const decimal = z.string().regex(/^-?\d+(\.\d+)?$/);
 const isoDate = z.iso.date();
@@ -14,11 +14,13 @@ const isoDate = z.iso.date();
  */
 export const cachedQuoteSchema = z.object({
   assetId: z.uuid(),
-  symbol: z.string(),
+  /** Null only for an asset whose provider symbol is to verify. */
+  symbol: z.string().nullable(),
   currency: z.string(),
   close: decimal,
   /** Date of the close, as the provider dated it: never the day of the job. */
   asOf: isoDate,
+  /** Daily close of the previous session: never a weekly close (CAP-29). */
   previousClose: decimal.nullable(),
   previousDate: isoDate.nullable(),
   /** close − previousClose, exact. */
@@ -31,17 +33,6 @@ export const cachedQuoteSchema = z.object({
   refreshedAt: z.iso.datetime(),
 });
 export type CachedQuote = z.infer<typeof cachedQuoteSchema>;
-
-interface QuoteRow extends Record<string, unknown> {
-  symbol: string;
-  currency: string;
-  close: string;
-  as_of: string;
-  previous_close: string | null;
-  previous_date: string | null;
-  change: string | null;
-  change_pct: string | null;
-}
 
 export interface QuoteCacheOptions {
   db: Database;
@@ -65,66 +56,79 @@ export class QuoteCache {
   }
 
   /**
-   * Rewrites the entry of one asset from its two latest effective closes.
+   * Rewrites the entry of one asset from its latest effective closes (the
+   * worker, after an import or a correction: always the newest value).
    * Removes it when the asset has no close. Returns what was written.
    */
   async refresh(assetId: string): Promise<CachedQuote | null> {
-    const result = await this.#db.execute<QuoteRow>(sql`
-      with effective as (
-        select p.date, coalesce(c.close, p.close) as close
-        from asset_prices p
-        left join asset_price_corrections c on c.asset_id = p.asset_id and c.date = p.date
-        where p.asset_id = ${assetId}
-        order by p.date desc
-        limit 2
-      ),
-      latest as (
-        select date, close,
-               lead(date) over (order by date desc) as previous_date,
-               lead(close) over (order by date desc) as previous_close
-        from effective
-      )
-      select a.provider_symbol as symbol, a.currency,
-             l.close::text as close, l.date::text as as_of,
-             l.previous_close::text as previous_close, l.previous_date::text as previous_date,
-             (l.close - l.previous_close)::text as change,
-             round((l.close - l.previous_close) * 100 / l.previous_close, 4)::text as change_pct
-      from latest l
-      join assets a on a.id = ${assetId}
-      order by l.date desc
-      limit 1
-    `);
-    const row = result.rows[0];
+    const latest = (await readLatestQuotes(this.#db, [assetId])).get(assetId);
     const key = this.#keys.quote(assetId);
-    if (!row) {
+    const quote = latest ? toCachedQuote(latest, this.#now()) : null;
+    if (!quote) {
       await this.#redis.del(key);
       return null;
     }
-    const quote = cachedQuoteSchema.parse({
-      assetId,
-      symbol: row.symbol,
-      currency: row.currency,
-      close: row.close,
-      asOf: row.as_of,
-      previousClose: row.previous_close,
-      previousDate: row.previous_date,
-      change: row.change,
-      changePct: row.change_pct,
-      refreshedAt: this.#now().toISOString(),
-    });
     await this.#redis.set(key, JSON.stringify(quote));
     return quote;
   }
 
+  /**
+   * Writes the entries that are still missing (the API, after a fallback on
+   * the database). SET NX per key, in one pipeline: never overwrites a value
+   * the worker wrote meanwhile, and one key never depends on another. No
+   * expiry, as the worker's entries. Returns the asset ids written.
+   */
+  async fillMissing(quotes: readonly CachedQuote[]): Promise<string[]> {
+    if (quotes.length === 0) return [];
+    const pipeline = this.#redis.pipeline();
+    for (const quote of quotes) {
+      pipeline.set(this.#keys.quote(quote.assetId), JSON.stringify(quote), 'NX');
+    }
+    const results = (await pipeline.exec()) ?? [];
+    return quotes
+      .filter((_, index) => {
+        const [error, reply] = results[index] ?? [null, null];
+        return error === null && reply === 'OK';
+      })
+      .map((quote) => quote.assetId);
+  }
+
+  /** Entries of several assets in one round trip: null when missing or unreadable. */
+  async readMany(assetIds: readonly string[]): Promise<(CachedQuote | null)[]> {
+    if (assetIds.length === 0) return [];
+    const raws = await this.#redis.mget(assetIds.map((id) => this.#keys.quote(id)));
+    return raws.map(parseCachedQuote);
+  }
+
   /** The entry of one asset, or null when missing or unreadable. */
   async read(assetId: string): Promise<CachedQuote | null> {
-    const raw = await this.#redis.get(this.#keys.quote(assetId));
-    if (raw === null) return null;
-    try {
-      const parsed = cachedQuoteSchema.safeParse(JSON.parse(raw));
-      return parsed.success ? parsed.data : null;
-    } catch {
-      return null;
-    }
+    return parseCachedQuote(await this.#redis.get(this.#keys.quote(assetId)));
+  }
+}
+
+/** The Valkey entry of a latest quote, or null for an asset without any close. */
+export function toCachedQuote(latest: LatestQuote, now: Date): CachedQuote | null {
+  if (latest.close === null || latest.asOf === null) return null;
+  return cachedQuoteSchema.parse({
+    assetId: latest.assetId,
+    symbol: latest.symbol,
+    currency: latest.currency,
+    close: latest.close,
+    asOf: latest.asOf,
+    previousClose: latest.previousClose,
+    previousDate: latest.previousDate,
+    change: latest.change,
+    changePct: latest.changePct,
+    refreshedAt: now.toISOString(),
+  });
+}
+
+function parseCachedQuote(raw: string | null): CachedQuote | null {
+  if (raw === null) return null;
+  try {
+    const parsed = cachedQuoteSchema.safeParse(JSON.parse(raw));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
   }
 }

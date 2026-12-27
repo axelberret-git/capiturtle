@@ -270,6 +270,42 @@ requêtes/jour ≈ nombre d'actifs distincts + nouveaux actifs du jour
 
 Le plan gratuit supporte environ **20 actifs distincts**, avec une marge pour l'arrivée de nouveaux actifs. Ce nombre ne dépend pas du nombre d'utilisateurs.
 
+### Lecture des cours par l'API
+
+`GET /quotes?assetIds=<uuid>,<uuid>` renvoie le dernier cours de chaque actif, avec la date de sa clôture ([ADR 0009](docs/adr/0009-quote-reading.md)) :
+
+```json
+{
+  "quotes": [
+    {
+      "assetId": "2b3d9bf7-3041-45a6-ae3e-1ff89b603fc0",
+      "price": "717.2100",
+      "change": "4.4800",
+      "changePct": "0.6286",
+      "asOf": "2026-12-24"
+    }
+  ]
+}
+```
+
+| Règle               | Détail                                                                                                                                                                                                     |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Format              | `price`, `change` et `changePct` sont des chaînes décimales exactes. `changePct` est un pourcentage à 4 décimales (`"0.6286"` = 0,6286 %). `asOf` est la date de la clôture, jamais l'heure de la requête. |
+| Variation           | Entre les deux dernières clôtures **quotidiennes** seulement. Sinon, `change` et `changePct` valent `null`.                                                                                                |
+| Sources             | Valkey d'abord, en une seule lecture groupée. Sinon, la base en une seule requête SQL, puis les entrées manquantes sont réécrites dans Valkey (`SET NX` : jamais par-dessus le worker).                    |
+| Actif sans cours    | Ses quatre valeurs sont à `null`. Son historique est mis en file pour le prochain passage du worker, une seule fois (`HSETNX`). Aucun appel au fournisseur.                                                |
+| Identifiants        | 50 au plus, séparés par des virgules. Un identifiant inconnu est absent de la réponse ; un identifiant mal formé renvoie une erreur 400.                                                                   |
+| Valkey indisponible | Réponse servie depuis la base, sans erreur. Un log `warn` au plus par minute.                                                                                                                              |
+| Authentification    | Aucune pour l'instant : CAP-30 protégera la route.                                                                                                                                                         |
+| Documentation       | `GET /openapi.json`, générée depuis les schémas Zod partagés. Servie hors production uniquement.                                                                                                           |
+
+Les clés `capiturtle:market-data:quote:<assetId>` de CAP-27 ne sont plus lues : leur variation pouvait comparer un cours hebdomadaire. Pour les supprimer, une fois pour toutes :
+
+```bash
+docker compose -f infra/docker-compose.dev.yml exec -T valkey sh -c \
+  "valkey-cli --scan --pattern 'capiturtle:market-data:quote:*' | xargs -r valkey-cli del"
+```
+
 ### Abstraction du fournisseur
 
 Les fournisseurs sont accessibles via une interface `MarketDataProvider` (cours, historique, recherche). Changer de fournisseur ou de plan ne demande qu'un nouvel adaptateur, sans toucher au reste du code.

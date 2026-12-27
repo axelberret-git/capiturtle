@@ -19,8 +19,9 @@ const storedRequest = z.object({
  * Requests not sent yet, kept in Valkey until they succeed: a request over
  * budget, or interrupted by a crash, is sent on a later day, never dropped.
  *
- * Writes are read-modify-write: only one scheduler run at a time (the daily
- * job, CAP-27) may call `save`.
+ * `save` is read-modify-write: only one scheduler run at a time (the daily
+ * job, CAP-27) may call it. Any other writer (the API, CAP-29) uses
+ * `addIfAbsent`, a single atomic command.
  */
 export class PendingRequestStore {
   readonly #redis: Redis;
@@ -48,6 +49,17 @@ export class PendingRequestStore {
     const merged = mergeRequests(await this.list(), [...requests]);
     const fields = merged.flatMap((request) => [requestId(request), JSON.stringify(request)]);
     await this.#redis.hset(this.#key, ...fields);
+  }
+
+  /**
+   * Adds a request unless one with the same id is already pending: HSETNX,
+   * atomic. Never overwrites nor resurrects what the daily job wrote or
+   * removed meanwhile; however often it is called, one entry. Returns
+   * whether the request was added.
+   */
+  async addIfAbsent(request: MarketDataRequest): Promise<boolean> {
+    const added = await this.#redis.hsetnx(this.#key, requestId(request), JSON.stringify(request));
+    return added === 1;
   }
 
   /** Forgets a request once the provider answered it. */

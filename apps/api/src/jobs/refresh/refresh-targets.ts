@@ -50,7 +50,13 @@ export async function selectRefreshTargets(db: Database): Promise<RefreshSelecti
   `);
   const selection: RefreshSelection = { targets: [], toVerify: [] };
   for (const row of result.rows) {
-    if (row.provider_symbol_status !== 'resolved' || row.provider_symbol === null) {
+    if (
+      row.provider_symbol === null ||
+      !isCoveredByDailyJob({
+        providerSymbolStatus: row.provider_symbol_status,
+        symbol: row.provider_symbol,
+      })
+    ) {
       selection.toVerify.push({ assetId: row.id, isin: row.isin, mic: row.mic });
       continue;
     }
@@ -63,6 +69,20 @@ export async function selectRefreshTargets(db: Database): Promise<RefreshSelecti
     });
   }
   return selection;
+}
+
+/**
+ * Whether the daily job requests this asset on its own: then nothing needs
+ * queuing for it. Follows the rule of `selectRefreshTargets` and is replaced
+ * with it after CAP-37 and CAP-38 (held or followed assets only).
+ *
+ * Provisional rule: every asset whose provider symbol is resolved.
+ */
+export function isCoveredByDailyJob(asset: {
+  providerSymbolStatus: string;
+  symbol: string | null;
+}): boolean {
+  return asset.providerSymbolStatus === 'resolved' && asset.symbol !== null;
 }
 
 /**

@@ -3,6 +3,7 @@
 - **Statut :** accepté
 - **Date :** 2026-12-26
 - **Ticket :** CAP-27
+- **Voir aussi :** l'[ADR 0009](0009-quote-reading.md) ne calcule la variation qu'entre deux clôtures quotidiennes et renomme la clé des cours en `quotes:v2:<assetId>`.
 
 ## Contexte
 

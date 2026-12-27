@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "dev": "tsx watch --clear-screen=false src/server.ts",
+    "dev": "tsx watch --clear-screen=false --env-file-if-exists=../../.env src/server.ts",
     "start": "node dist/server.js",
     "worker:dev": "tsx watch --clear-screen=false --env-file-if-exists=../../.env src/worker.ts",
     "worker:start": "node dist/worker.js",
@@ -21,10 +21,13 @@
   },
   "dependencies": {
     "@capiturtle/shared": "workspace:*",
+    "@fastify/swagger": "^9.10.0",
     "bullmq": "^6.9.2",
     "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.10",
+    "fastify-type-provider-zod": "^7.0.0",
     "ioredis": "^6.2.0",
+    "openapi-types": "^12.1.3",
     "pg": "^8.23.1",
     "pino": "^10.4.0",
     "zod": "^4.6.7"
