@@ -183,4 +183,24 @@ describe('QuoteCache', () => {
     await corrections.remove({ assetId, date: '2026-12-23' });
     expect((await quotes.read(assetId))?.close).toBe('6013.00');
   });
+
+  it('fills only the missing entries, key by key', async () => {
+    await storePrices([
+      { date: '2026-12-22', close: '598.00' },
+      { date: '2026-12-23', close: '601.30' },
+    ]);
+    const quote = await quotes.refresh(assetId);
+    if (!quote) throw new Error('No quote');
+    const other = { ...quote, assetId: '00000000-0000-4000-8000-000000000001' };
+    const workerValue = JSON.stringify({ ...quote, close: '999.00' });
+    await valkey.redis.set(valkey.keys.quote(assetId), workerValue);
+
+    expect(await quotes.fillMissing([quote, other])).toEqual([other.assetId]);
+    expect(await valkey.redis.get(valkey.keys.quote(assetId))).toBe(workerValue);
+    expect((await quotes.readMany([assetId, other.assetId])).map((q) => q?.close)).toEqual([
+      '999.00',
+      '601.30',
+    ]);
+    await valkey.redis.del(valkey.keys.quote(other.assetId));
+  });
 });

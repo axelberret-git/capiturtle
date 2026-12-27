@@ -72,6 +72,34 @@ export class QuoteCache {
     return quote;
   }
 
+  /**
+   * Writes the entries that are still missing (the API, after a fallback on
+   * the database). SET NX per key, in one pipeline: never overwrites a value
+   * the worker wrote meanwhile, and one key never depends on another. No
+   * expiry, as the worker's entries. Returns the asset ids written.
+   */
+  async fillMissing(quotes: readonly CachedQuote[]): Promise<string[]> {
+    if (quotes.length === 0) return [];
+    const pipeline = this.#redis.pipeline();
+    for (const quote of quotes) {
+      pipeline.set(this.#keys.quote(quote.assetId), JSON.stringify(quote), 'NX');
+    }
+    const results = (await pipeline.exec()) ?? [];
+    return quotes
+      .filter((_, index) => {
+        const [error, reply] = results[index] ?? [null, null];
+        return error === null && reply === 'OK';
+      })
+      .map((quote) => quote.assetId);
+  }
+
+  /** Entries of several assets in one round trip: null when missing or unreadable. */
+  async readMany(assetIds: readonly string[]): Promise<(CachedQuote | null)[]> {
+    if (assetIds.length === 0) return [];
+    const raws = await this.#redis.mget(assetIds.map((id) => this.#keys.quote(id)));
+    return raws.map(parseCachedQuote);
+  }
+
   /** The entry of one asset, or null when missing or unreadable. */
   async read(assetId: string): Promise<CachedQuote | null> {
     return parseCachedQuote(await this.#redis.get(this.#keys.quote(assetId)));
