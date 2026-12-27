@@ -1,6 +1,7 @@
 import { buildApp, type AppDependencies } from './app.js';
 import { connectDatabase, readDatabaseUrl } from './db/client.js';
 import { connectApiValkey } from './lib/api-valkey.js';
+import { loadListenConfig, type ListenConfig } from './lib/listen-config.js';
 import { readBudgetReport } from './lib/market-data-budget/budget-report.js';
 import { loadMarketDataBudgetConfig } from './lib/market-data-budget/config.js';
 import { marketDataKeys } from './lib/market-data-budget/keys.js';
@@ -10,8 +11,14 @@ import { ValkeyBudgetTracker } from './lib/market-data-budget/valkey-budget-trac
 import { QuoteCache } from './modules/quotes/quote-cache.js';
 import { QuoteReader } from './modules/quotes/quote-reader.js';
 
-const host = process.env.HOST ?? '0.0.0.0';
-const port = Number(process.env.PORT ?? 3000);
+// Read first, before any connection: an invalid value stops the start with its message only.
+let listen: ListenConfig;
+try {
+  listen = loadListenConfig();
+} catch (error) {
+  console.error(error instanceof Error ? error.message : error);
+  process.exit(1);
+}
 
 const budgetConfig = loadMarketDataBudgetConfig();
 const database = connectDatabase(readDatabaseUrl());
@@ -85,7 +92,7 @@ app.addHook('onClose', async () => {
 });
 
 try {
-  await app.listen({ host, port });
+  await app.listen(listen);
 } catch (error) {
   app.log.error(error);
   process.exit(1);

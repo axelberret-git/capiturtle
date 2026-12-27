@@ -12,8 +12,8 @@
       "persistent": true,
       "passThroughEnv": [
         "NODE_ENV",
-        "HOST",
-        "PORT",
+        "API_HOST",
+        "API_PORT",
         "DATABASE_URL",
         "VALKEY_URL",
         "ADMIN_API_TOKEN",
