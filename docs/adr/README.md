@@ -12,4 +12,4 @@ Chaque décision structurante est consignée dans un ADR (_Architecture Decision
 | [0006](0006-market-data-request-budget.md) | Budget de requêtes : remise à zéro, espacement, administration           | Accepté |
 | [0007](0007-price-history-storage.md)      | Historique des cours : granularités, corrections et écarts               | Accepté |
 | [0008](0008-quote-refresh-worker.md)       | Worker de rafraîchissement des cours                                     | Accepté |
-| [0009](0009-quote-reading.md)              | Lecture des cours par l'API : repli, réécriture du cache et mise en file | Proposé |
+| [0009](0009-quote-reading.md)              | Lecture des cours par l'API : repli, réécriture du cache et mise en file | Accepté |

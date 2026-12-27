@@ -1,6 +1,6 @@
 # ADR 0009 — Lecture des cours par l'API : repli, réécriture du cache et mise en file
 
-- **Statut :** proposé
+- **Statut :** accepté
 - **Date :** 2026-12-27
 - **Ticket :** CAP-29
 
@@ -70,6 +70,34 @@ L'[ADR 0002](0002-market-data-cache-budget.md) fixe la règle : l'API lit Valkey
 - L'API a sa propre connexion Valkey, sans file d'attente hors connexion, sans nouvel essai, avec un délai de commande de 100 ms. Une commande échoue donc tout de suite, et la connexion se rétablit en arrière-plan.
 - En cas d'échec, tout est servi depuis la base, sans erreur 500, et rien n'est réécrit ni mis en file.
 - Un log `warn` (`market_data.quotes.cache_unavailable`) est écrit au plus une fois par minute, avec le nombre de logs supprimés.
+
+## Vérification sur les vraies données (2026-12-27)
+
+Essais manuels sur l'API lancée en local (`pnpm --filter @capiturtle/api dev`), avec la base de développement (les 4 ETF du seed, cours réels de CAP-27). Aucun appel à Alpha Vantage.
+
+| Constat             | Détail                                                                                                                                                                                                                                            |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Repli et réécriture | Clé de CW8 supprimée : réponse lue en base (717,21 €, +4,48 €, +0,6286 %), puis entrée réécrite par l'API au format du worker, sans expiration (`ttl` à `-1`)                                                                                     |
+| Lecture de Valkey   | Une valeur trafiquée dans Valkey est servie telle quelle. Une fois la clé supprimée, la base reprend le relais                                                                                                                                    |
+| Mélange et ordre    | Les cours d'EWLD puis de CW8 sont renvoyés dans l'ordre demandé. L'identifiant inconnu est absent                                                                                                                                                 |
+| Erreurs 400         | Identifiant mal formé, liste vide, paramètre absent, 51 identifiants                                                                                                                                                                              |
+| Mise en file unique | Trois appels pour un actif sans cours : trois réponses à `null`, une seule entrée `weekly-history` en `new-asset-history` et un seul log `history_queued`                                                                                         |
+| Valkey arrêté       | Réponses depuis la base, sans erreur, en 17 ms puis 3 ms. Un seul `cache_unavailable` pour deux appels, `valkey.unavailable` à la coupure et `valkey.available` au redémarrage. La commande échoue tout de suite (`enableOfflineQueue` à `false`) |
+| Persistance         | Le Valkey de développement conserve la liste d'attente et les cours au redémarrage : une entrée mise en file survit à une coupure                                                                                                                 |
+| Correction manuelle | `pnpm prices:correct` à 713,73 € : `/quotes` renvoie 713,73 €, +1,0000 € et +0,1403 %. Son retrait rétablit 717,21 €                                                                                                                              |
+| OpenAPI             | `/openapi.json` documente `/quotes` hors production                                                                                                                                                                                               |
+| Anciennes clés      | Les 4 clés `quote:<assetId>` de CAP-27 sont supprimées sans effet sur les réponses                                                                                                                                                                |
+
+Temps de réponse mesurés avec autocannon (10 connexions, 15 s, les 4 ETF par appel). autocannon ne donne pas de p95, donc c'est le p97,5, qui en est une borne supérieure :
+
+| Cas                             | p50  | p97,5 | p99  |
+| ------------------------------- | ---- | ----- | ---- |
+| Depuis Valkey                   | 0 ms | 1 ms  | 1 ms |
+| Valkey indisponible, base seule | 2 ms | 4 ms  | 5 ms |
+
+La première mesure, faite avec Valkey indisponible, a révélé un log `warn` par requête, soit environ 52 000 lignes en 15 s. Il est désormais limité à un par minute.
+
+**Observé, hors du périmètre de cet ADR :** chaque `pnpm prices:correct` reconstruit `packages/shared` (cache Turborepo invalidé), ce qui relance l'API et le worker en mode `watch`. Ça ne gêne qu'en développement, et un ticket séparé s'en chargera.
 
 ## Conséquences
 
