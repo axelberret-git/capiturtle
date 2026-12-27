@@ -74,10 +74,12 @@ L'utilisateur alimente lui-même l'application : il crée ses enveloppes, puis y
 | Performance | Plus-values réalisées sur les ventes                                                                                                       | 🔲 À faire |
 | Graphiques  | Évolution de la valeur et du montant investi sur la période choisie                                                                        | 🔲 À faire |
 | Répartition | Répartition par actif, type d'actif et enveloppe, sur le patrimoine entier ou une **sélection d'enveloppes** (ex. PEA + CTO)               | 🔲 À faire |
+| Répartition | Répartition géographique sur une carte du monde, à partir des poids par pays des indices                                                   | 🔲 À faire |
+| DCA         | Rappel mensuel de saisie des ordres (« Un achat ou une vente à ajouter en décembre ? »)                                                    | 🔲 À faire |
 | Exports     | **Rapport PDF** professionnel : période, graphiques, répartition, sous-partie par enveloppe, positions, ordres                             | 🔲 À faire |
 | Exports     | **Export CSV** simple : ordres, positions, performance                                                                                     | 🔲 À faire |
 | Watchlist   | Liste d'actifs suivis sans position                                                                                                        | 🔲 À faire |
-| Interface   | Mode clair et mode sombre                                                                                                                  | 🔲 À faire |
+| Interface   | Mode clair, sombre ou système, au choix dans les Réglages                                                                                  | 🔲 À faire |
 | Interface   | Indicateur de fraîcheur des cours (« Clôture du 28/11 »)                                                                                   | 🔲 À faire |
 
 **Exemple :** un utilisateur verse 140 € sur son PEA et achète 10 parts d'un ETF S&P 500, ordre exécuté le 05/12/2026 à 09:12. Il saisit l'enveloppe, l'actif, la quantité (10), le montant (140 €) et la date et l'heure. Le prix unitaire (14 €) est calculé automatiquement, et l'ordre est immédiatement pris en compte dans toutes les performances.
@@ -90,7 +92,7 @@ L'utilisateur alimente lui-même l'application : il crée ses enveloppes, puis y
 | Engagement | **Gamification** professionnelle pour rendre le DCA motivant (objectifs, séries de versements, jalons de patrimoine) |
 | Import     | Import CSV des relevés de courtiers (Boursorama, Trade Republic, Degiro…)                                            |
 | Revenus    | Suivi des dividendes et du rendement                                                                                 |
-| Analyse    | Répartition par zone géographique et par secteur (composition des ETF)                                               |
+| Analyse    | Répartition par secteur (composition des ETF)                                                                        |
 | Analyse    | Simulateur d'intérêts composés et projection DCA                                                                     |
 | Alertes    | Notifications de seuil de prix et de variation                                                                       |
 | Devises    | Multi-devises avec conversion automatique                                                                            |
