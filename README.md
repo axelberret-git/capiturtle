@@ -419,6 +419,20 @@ En local, Docker ne fait tourner que PostgreSQL et Valkey. L'API, le worker et l
 
 Les versions majeures sont figées : le compose de production reprend les mêmes. Les ports ne sont liés qu'à `127.0.0.1`, donc inaccessibles depuis le réseau. Les identifiants de développement (`capiturtle` / `capiturtle`, base `capiturtle`) correspondent à `DATABASE_URL` et `VALKEY_URL` dans `.env.example`.
 
+### Tester sur un téléphone avec Expo Go
+
+Par défaut, l'API n'écoute que sur `127.0.0.1` (`API_HOST`) : elle est invisible depuis le réseau local, ce qui compte tant que l'authentification (CAP-30) n'est pas livrée. Un téléphone avec Expo Go passe par le réseau local : pour un test, il faut l'ouvrir temporairement.
+
+1. Mettre `API_HOST=0.0.0.0` dans `.env`, puis relancer `pnpm dev`. `::` a le même effet : l'API est alors exposée sur toutes les interfaces, en IPv4 comme en IPv6.
+2. Faire pointer `EXPO_PUBLIC_API_URL` vers l'adresse IP locale de la machine (par exemple `http://192.168.1.20:3000`), car `localhost` désigne le téléphone lui-même. Cette étape ne servira qu'une fois l'app branchée sur l'API : aujourd'hui, l'app ne lit pas encore cette variable (et Expo lit le `.env` de `apps/mobile/`, pas celui de la racine).
+3. Connecter le téléphone au même réseau, un réseau de confiance, et autoriser le port de l'API dans le pare-feu si besoin.
+4. Vérifier depuis le navigateur du téléphone : `http://<IP locale>:3000/health` doit répondre.
+5. Revenir à `API_HOST=127.0.0.1` après le test, tant que l'authentification n'est pas livrée.
+
+L'adresse IP locale s'obtient avec `ip -4 addr` (Linux) ou `ipconfig getifaddr en0` (macOS).
+
+En production, le conteneur de l'API définit `API_HOST=0.0.0.0` pour que Caddy puisse le joindre. L'API reste protégée : seul Caddy publie des ports (CAP-20).
+
 ```bash
 # Démarrer et attendre que les healthchecks passent
 docker compose -f infra/docker-compose.dev.yml up -d --wait
@@ -475,6 +489,7 @@ Toutes les variables sont listées dans `.env.example`. Aucun secret n'est versi
 | ------------------------------------- | ----------- | -------------------------------------------------------------------------------- |
 | `NODE_ENV`                            | API, worker | `development` ou `production`                                                    |
 | `API_PORT`                            | API         | Port d'écoute de l'API                                                           |
+| `API_HOST`                            | API         | Adresse d'écoute de l'API (`127.0.0.1`) ; `0.0.0.0` ou `::` l'exposent au réseau |
 | `DATABASE_URL`                        | API, worker | Connexion PostgreSQL                                                             |
 | `VALKEY_URL`                          | API, worker | Connexion Valkey                                                                 |
 | `AUTH_SECRET`                         | API         | Clé de signature des sessions                                                    |
