@@ -24,10 +24,18 @@ export function connectApiValkey(
   });
   // One log per outage, not one per reconnection attempt.
   let down = false;
-  redis.on('error', (error: Error) => {
+  redis.on('error', (error: Error & { code?: string }) => {
     if (down) return;
     down = true;
-    logger.warn({ event: 'valkey.unavailable', message: error.message }, 'Valkey unreachable');
+    logger.warn(
+      {
+        event: 'valkey.unavailable',
+        // ioredis may close the connection with an empty message: the code says why.
+        code: error.code ?? null,
+        message: error.message || 'connection lost',
+      },
+      'Valkey unreachable',
+    );
   });
   redis.on('ready', () => {
     if (!down) return;
