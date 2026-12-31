@@ -72,4 +72,20 @@ describe('design system screen (development)', () => {
     });
     expect(screen.getByText('Ligne ouverte : PEA')).toBeOnTheScreen();
   });
+
+  it('never shows a raw escape sequence such as \\u2019', async () => {
+    await renderScreen();
+
+    expect(screen.queryAllByText(/\\u[0-9A-Fa-f]{4}/)).toHaveLength(0);
+  });
+
+  it('clears a field error once the field is valid', async () => {
+    await renderScreen();
+    expect(screen.getByText('Saisissez un montant, par exemple 140,00.')).toBeOnTheScreen();
+
+    await act(async () => {
+      fireEvent.changeText(screen.getByLabelText('Montant total'), '140,00');
+    });
+    expect(screen.queryByText('Saisissez un montant, par exemple 140,00.')).toBeNull();
+  });
 });

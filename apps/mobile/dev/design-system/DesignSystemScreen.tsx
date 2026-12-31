@@ -185,6 +185,9 @@ const ENVELOPE_OPTIONS = [
 
 type Envelope = (typeof ENVELOPE_OPTIONS)[number]['value'];
 
+/** Demo only: a French amount, up to 2 decimals ("140", "140,5", "140,00"). */
+const DEMO_AMOUNT = /^\d+(,\d{1,2})?$/;
+
 function InputsDemo({ wide }: { wide: boolean }) {
   const { spacing } = useTheme();
   const [quantity, setQuantity] = useState('10');
@@ -221,7 +224,9 @@ function InputsDemo({ wide }: { wide: boolean }) {
             value={amount}
             onChangeText={setAmount}
             keyboardType="decimal-pad"
-            error="Saisissez un montant, par exemple 140,00."
+            error={
+              DEMO_AMOUNT.test(amount) ? undefined : 'Saisissez un montant, par exemple 140,00.'
+            }
           />
         </View>
         <View style={column}>
@@ -244,7 +249,7 @@ function InputsDemo({ wide }: { wide: boolean }) {
             options={ENVELOPE_OPTIONS}
             value={emptyEnvelope}
             onChange={setEmptyEnvelope}
-            error="Choisissez une enveloppe."
+            error={emptyEnvelope ? undefined : 'Choisissez une enveloppe.'}
           />
         </View>
         <View style={column}>
@@ -372,12 +377,12 @@ const FORMAT_SAMPLES: FormatSample[] = [
   { label: 'Quantité décimale', input: '12.50', output: formatQuantity('12.50') },
   { label: 'Clôture', input: '2026-12-23', output: formatCloseDate('2026-12-23') },
   {
-    label: 'Ordre, heure d\u2019hiver',
+    label: 'Ordre, heure d’hiver',
     input: '2026-12-07T08:12:00Z',
     output: formatOrderDateTime('2026-12-07T08:12:00Z'),
   },
   {
-    label: 'Ordre, heure d\u2019été',
+    label: 'Ordre, heure d’été',
     input: '2026-07-15T07:12:00Z',
     output: formatOrderDateTime('2026-07-15T07:12:00Z'),
   },
@@ -450,7 +455,7 @@ function FormattingDemo({ wide }: { wide: boolean }) {
 const ENVELOPES = [
   {
     name: 'PEA',
-    kind: 'Plan d\u2019épargne en actions',
+    kind: 'Plan d’épargne en actions',
     value: '3181.5',
     change: '319.5',
     percent: '11.2',
@@ -487,7 +492,7 @@ function DisplayDemo({ wide }: { wide: boolean }) {
         </View>
       </View>
 
-      <View style={[wide ? styles.row : null, { gap: spacing.lg, alignItems: 'flex-start' }]}>
+      <View style={[wide ? [styles.row, { alignItems: 'flex-start' }] : null, { gap: spacing.lg }]}>
         <Card padded={false} style={wide ? styles.fill : null}>
           <List>
             {ENVELOPES.map((envelope) => (
@@ -516,8 +521,15 @@ function DisplayDemo({ wide }: { wide: boolean }) {
         </Card>
 
         <Card style={wide ? styles.fill : null}>
-          <View style={[styles.row, { justifyContent: 'space-between', alignItems: 'center' }]}>
-            <Text variant="section">Détail d\u2019une position</Text>
+          <View
+            style={[
+              styles.row,
+              { justifyContent: 'space-between', alignItems: 'center', gap: spacing.md },
+            ]}
+          >
+            <Text variant="section" style={styles.shrink}>
+              Détail d’une position
+            </Text>
             <Tag label="ETF" />
           </View>
           <KeyValueList
@@ -531,7 +543,7 @@ function DisplayDemo({ wide }: { wide: boolean }) {
         </Card>
       </View>
       <Text variant="caption" accessibilityLiveRegion="polite">
-        {opened ? `Ligne ouverte : ${opened}` : 'Les lignes PEA et CTO s\u2019ouvrent au toucher.'}
+        {opened ? `Ligne ouverte : ${opened}` : 'Les lignes PEA et CTO s’ouvrent au toucher.'}
       </Text>
 
       <Card>
@@ -562,7 +574,7 @@ function DisplayDemo({ wide }: { wide: boolean }) {
       </View>
 
       <View style={{ gap: spacing.sm }}>
-        <Text variant="label">Tuiles d\u2019ajout (normale, désactivée)</Text>
+        <Text variant="label">Tuiles d’ajout (normale, désactivée)</Text>
         <AddTile label="Ajouter une enveloppe" onPress={() => setOpened('Ajouter une enveloppe')} />
         <AddTile label="Ajouter une enveloppe" disabled />
       </View>
