@@ -3,6 +3,7 @@
 - **Statut :** accepté
 - **Date :** 2026-11-30
 - **Ticket :** CAP-17
+- **Voir aussi :** l'[ADR 0010](0010-display-formatting.md) affiche les pourcentages avec une décimale, et non deux. Les calculs ne changent pas.
 
 ## Contexte
 
