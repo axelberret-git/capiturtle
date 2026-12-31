@@ -9,12 +9,21 @@ import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
+  AddTile,
   Button,
+  Card,
+  ChangeIndicator,
   Checkbox,
+  FreshnessIndicator,
   IconButton,
+  KeyValueList,
   LinkButton,
+  List,
+  ListItem,
   SegmentedControl,
   Select,
+  ShareBar,
+  Tag,
   Text,
   TextField,
 } from '../../components';
@@ -97,6 +106,10 @@ export function DesignSystemScreen() {
 
         <Section title="Saisie">
           <InputsDemo wide={wide} />
+        </Section>
+
+        <Section title="Affichage">
+          <DisplayDemo wide={wide} />
         </Section>
 
         <Section title="Espacements, rayons et ombre">
@@ -383,9 +396,8 @@ const DIRECTION_COLORS = {
 } as const;
 
 /**
- * Formatting samples, coloured by direction. A preview only: the
- * ChangeIndicator component (commit 4) will carry the colours and the
- * screen reader phrase.
+ * Formatting samples, coloured by direction. The ChangeIndicator of the
+ * "Affichage" section carries the same colours and the screen reader phrase.
  */
 function FormattingDemo({ wide }: { wide: boolean }) {
   const { colors, spacing, radius } = useTheme();
@@ -430,6 +442,130 @@ function FormattingDemo({ wide }: { wide: boolean }) {
           </View>
         );
       })}
+    </View>
+  );
+}
+
+// Fictitious data of the brief: no broker or issuer name.
+const ENVELOPES = [
+  {
+    name: 'PEA',
+    kind: 'Plan d\u2019épargne en actions',
+    value: '3181.5',
+    change: '319.5',
+    percent: '11.2',
+  },
+  { name: 'CTO', kind: 'Compte-titres ordinaire', value: '1161.4', change: '46.4', percent: '4.2' },
+] as const;
+
+const SHARES = [
+  { name: 'ETF S&P 500', value: '1782', share: '35.9' },
+  { name: 'ETF MSCI World', value: '1399.5', share: '28.2' },
+  { name: 'ETF Nasdaq-100', value: '810.4', share: '16.3' },
+  { name: 'ETF MSCI World (UC)', value: '622', share: '12.5' },
+  { name: 'ETF Marchés émergents', value: '351', share: '7.1' },
+] as const;
+
+function shareLabel(share: string): string {
+  // "35.9" → "35,9 %": a share is shown like a percentage, without sign.
+  return `${share.replace('.', ',')}\u00A0%`;
+}
+
+function DisplayDemo({ wide }: { wide: boolean }) {
+  const { spacing } = useTheme();
+  const [opened, setOpened] = useState<string | null>(null);
+  return (
+    <View style={{ gap: spacing.xl }}>
+      <View style={{ gap: spacing.sm }}>
+        <Text variant="label">Variations (hausse, baisse, nulle, pourcentage seul)</Text>
+        <View style={[styles.row, styles.wrap, { gap: spacing.lg, alignItems: 'center' }]}>
+          <ChangeIndicator amount="387.9" percent="8.4749" />
+          <ChangeIndicator amount="-24" percent="-6.4" />
+          <ChangeIndicator amount="0" percent="0" />
+          <ChangeIndicator percent="11.2" />
+          <FreshnessIndicator closeDate="2026-12-23" />
+        </View>
+      </View>
+
+      <View style={[wide ? styles.row : null, { gap: spacing.lg, alignItems: 'flex-start' }]}>
+        <Card padded={false} style={wide ? styles.fill : null}>
+          <List>
+            {ENVELOPES.map((envelope) => (
+              <ListItem
+                key={envelope.name}
+                title={envelope.name}
+                subtitle={envelope.kind}
+                value={formatAmount(envelope.value)}
+                change={
+                  <ChangeIndicator
+                    amount={envelope.change}
+                    percent={envelope.percent}
+                    variant="caption"
+                  />
+                }
+                onPress={() => setOpened(envelope.name)}
+              />
+            ))}
+            <ListItem
+              title="ETF Marchés émergents"
+              subtitle={`${formatQuantity('12.50')} parts`}
+              value={formatAmount('351')}
+              change={<ChangeIndicator amount="-24" percent="-6.4" variant="caption" />}
+            />
+          </List>
+        </Card>
+
+        <Card style={wide ? styles.fill : null}>
+          <View style={[styles.row, { justifyContent: 'space-between', alignItems: 'center' }]}>
+            <Text variant="section">Détail d\u2019une position</Text>
+            <Tag label="ETF" />
+          </View>
+          <KeyValueList
+            items={[
+              { label: 'Quantité', value: formatQuantity('12.5') },
+              { label: 'Prix de revient unitaire', value: formatAmount('14') },
+              { label: 'Montant investi', value: formatAmount('175') },
+              { label: 'Dernier ordre', value: formatOrderDateTime('2026-12-07T08:12:00Z') },
+            ]}
+          />
+        </Card>
+      </View>
+      <Text variant="caption" accessibilityLiveRegion="polite">
+        {opened ? `Ligne ouverte : ${opened}` : 'Les lignes PEA et CTO s\u2019ouvrent au toucher.'}
+      </Text>
+
+      <Card>
+        <Text variant="section">Répartition par actif</Text>
+        <View style={{ gap: spacing.md, marginTop: spacing.md }}>
+          {SHARES.map((item) => (
+            <View key={item.name} style={{ gap: spacing.xs }}>
+              <View style={[styles.row, { justifyContent: 'space-between', gap: spacing.md }]}>
+                <Text variant="body" style={styles.shrink}>
+                  {item.name}
+                </Text>
+                <Text variant="body">{shareLabel(item.share)}</Text>
+              </View>
+              <ShareBar percent={item.share} />
+              <Text variant="caption">{formatAmount(item.value)}</Text>
+            </View>
+          ))}
+        </View>
+      </Card>
+
+      <View style={{ gap: spacing.sm }}>
+        <Text variant="label">Étiquettes</Text>
+        <View style={[styles.row, styles.wrap, { gap: spacing.sm }]}>
+          <Tag label="ETF" />
+          <Tag label="PEA" />
+          <Tag label="Assurance-vie" />
+        </View>
+      </View>
+
+      <View style={{ gap: spacing.sm }}>
+        <Text variant="label">Tuiles d\u2019ajout (normale, désactivée)</Text>
+        <AddTile label="Ajouter une enveloppe" onPress={() => setOpened('Ajouter une enveloppe')} />
+        <AddTile label="Ajouter une enveloppe" disabled />
+      </View>
     </View>
   );
 }
@@ -512,4 +648,5 @@ const styles = StyleSheet.create({
   content: { width: '100%', maxWidth: 1200, alignSelf: 'center' },
   row: { flexDirection: 'row' },
   wrap: { flexWrap: 'wrap' },
+  shrink: { flexShrink: 1 },
 });

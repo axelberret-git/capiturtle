@@ -34,7 +34,7 @@ describe('design system screen (development)', () => {
   it('shows the French formatting samples, coloured by direction', async () => {
     await renderScreen();
 
-    expect(screen.getByText('07/12/2026 à 09:12')).toBeOnTheScreen();
+    expect(screen.getAllByText('07/12/2026 à 09:12').length).toBeGreaterThan(0);
     expect(screen.getByText('15/07/2026 à 09:12')).toBeOnTheScreen();
     expect(screen.getByText('01/01/2027 à 00:00')).toBeOnTheScreen();
     expect(screen.getAllByText('Clôture du 23/12').length).toBeGreaterThan(0);
@@ -55,5 +55,21 @@ describe('design system screen (development)', () => {
     expect(screen.getByRole('radio', { name: 'Sombre' })).toBeSelected();
     expect(screen.getByText(/Thème affiché : sombre \(préférence : sombre\)/)).toBeOnTheScreen();
     expect(screen.getByText(darkColors.background)).toBeOnTheScreen();
+  });
+
+  it('shows the display components with the brief data', async () => {
+    await renderScreen();
+
+    expect(screen.getByText('+387,90\u00A0€ (+8,5\u00A0%)')).toHaveProp(
+      'accessibilityLabel',
+      'en hausse de 387,90 euros, soit 8,5 %',
+    );
+    expect(screen.getByLabelText('Prix de revient unitaire : 14,00\u00A0€')).toBeOnTheScreen();
+    expect(screen.getAllByText('3\u202F181,50\u00A0€').length).toBeGreaterThan(1);
+
+    await act(async () => {
+      fireEvent.press(screen.getByRole('button', { name: /^PEA/ }));
+    });
+    expect(screen.getByText('Ligne ouverte : PEA')).toBeOnTheScreen();
   });
 });

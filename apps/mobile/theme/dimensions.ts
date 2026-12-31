@@ -36,3 +36,11 @@ export const icon = {
   /** In buttons and menus. */
   sizeSmall: 20,
 } as const;
+
+/** Window widths, in points, where the layout changes (CAP-71). */
+export const breakpoints = {
+  /** From here, a sheet becomes a centred dialog. */
+  dialog: 640,
+  /** From here, cards get more room and the dashboard has 2 columns. */
+  wide: 760,
+} as const;

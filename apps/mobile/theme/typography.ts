@@ -13,11 +13,11 @@ export const interFamilies = {
 export type TextVariant =
   'display' | 'title' | 'heading' | 'section' | 'body' | 'label' | 'caption';
 
-type Weight = keyof typeof interFamilies;
+export type FontWeight = keyof typeof interFamilies;
 
 interface VariantSpec {
   size: number;
-  weight: Weight;
+  weight: FontWeight;
   /** Multiple of the size: React Native wants points, hence the conversion below. */
   lineHeight: number;
   letterSpacing?: number;
@@ -34,7 +34,7 @@ const variants: Record<TextVariant, VariantSpec> = {
 };
 
 /** System font weights, used only when Inter could not be loaded. */
-const systemWeights: Record<Weight, TextStyle['fontWeight']> = {
+const systemWeights: Record<FontWeight, TextStyle['fontWeight']> = {
   regular: '400',
   medium: '500',
   semiBold: '600',
@@ -61,4 +61,15 @@ export function createTypography(interLoaded: boolean): Typography {
     return [name, style] as const;
   });
   return Object.fromEntries(entries) as Typography;
+}
+
+/**
+ * Another weight for a role that the scale does not list (12 / 500 for tags,
+ * 14 / 400 for key-value labels): Inter's family of that weight, or the system
+ * weight when Inter is not loaded.
+ */
+export function weightStyle(typography: Typography, weight: FontWeight): TextStyle {
+  return typography.body.fontFamily === undefined
+    ? { fontWeight: systemWeights[weight] }
+    : { fontFamily: interFamilies[weight] };
 }

@@ -97,3 +97,14 @@ export function formatQuantity(input: string): string {
   const negative = value.lt('0') && !isZeroDigits(digits);
   return `${negative ? MINUS : ''}${frenchDigits(digits)}`;
 }
+
+/**
+ * The width of a share bar, as a CSS percentage clamped to 0–100 %: "35.9" →
+ * "35.9%", "-3" → "0%", "120" → "100%". An invalid share draws an empty bar.
+ */
+export function shareWidth(input: string): `${string}%` {
+  const value = parse(input);
+  if (!value || value.lt('0')) return '0%';
+  if (value.gt('100')) return '100%';
+  return `${value.round(2, Big.roundHalfUp).toFixed()}%`;
+}

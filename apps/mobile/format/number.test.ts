@@ -9,6 +9,7 @@ import {
   MINUS,
   NBSP,
   NNBSP,
+  shareWidth,
 } from './number';
 
 /** Writes the expected text readably: "_" is a narrow no-break space, "~" a no-break space, "−" U+2212. */
@@ -109,5 +110,24 @@ describe('invalid input', () => {
   it('refuses a number, even one slipped past the types', () => {
     const amount = 12.5 as unknown as string;
     expect(() => formatAmount(amount)).toThrow();
+  });
+});
+
+describe('shareWidth', () => {
+  it('gives a CSS percentage, exact to 2 decimals', () => {
+    expect(shareWidth('35.9')).toBe('35.9%');
+    expect(shareWidth('12.345')).toBe('12.35%');
+    expect(shareWidth('0')).toBe('0%');
+  });
+
+  it('clamps between 0 and 100 %', () => {
+    expect(shareWidth('-3')).toBe('0%');
+    expect(shareWidth('100')).toBe('100%');
+    expect(shareWidth('120.5')).toBe('100%');
+  });
+
+  it('draws an empty bar for an invalid share', () => {
+    expect(shareWidth('abc')).toBe('0%');
+    expect(shareWidth('')).toBe('0%');
   });
 });
