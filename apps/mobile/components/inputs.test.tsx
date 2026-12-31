@@ -1,5 +1,6 @@
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { useState } from 'react';
+import { StyleSheet } from 'react-native';
 
 import { Checkbox } from './Checkbox';
 import type { Frame } from './measure';
@@ -27,6 +28,14 @@ describe('TextField', () => {
       borderColor: lightColors.fieldBorder,
       backgroundColor: lightColors.surface,
     });
+  });
+
+  it('sets no line height on the input, which would clip descenders on iOS', async () => {
+    await renderWithTheme(<TextField label="Note" />);
+    const style = StyleSheet.flatten(screen.getByLabelText('Note').props.style);
+
+    expect(style.lineHeight).toBeUndefined();
+    expect(style.fontSize).toBe(16);
   });
 
   it('shows the help under the field and ties it to the field', async () => {

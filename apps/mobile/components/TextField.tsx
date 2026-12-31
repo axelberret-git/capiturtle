@@ -28,6 +28,9 @@ export function TextField({
   const { colors, typography, spacing, radius } = useTheme();
   const focus = useFocusRing({ always: true });
   const a11y = useFieldA11y({ help, error });
+  // A line height on an iOS text input pushes the text down and clips its
+  // descenders (g, y): the input keeps the body font without it.
+  const { lineHeight: _lineHeight, ...inputText } = typography.body;
 
   return (
     <FieldFrame
@@ -52,9 +55,10 @@ export function TextField({
           onBlur?.(event);
         }}
         style={[
-          typography.body,
+          inputText,
           {
             minHeight: 48,
+            textAlignVertical: 'center',
             paddingHorizontal: spacing.md,
             paddingVertical: spacing.md,
             borderRadius: radius.md,
