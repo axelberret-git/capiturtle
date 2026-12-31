@@ -1,5 +1,5 @@
-// Internal building blocks of open lists: the Select list now, the Menu
-// component later. Not a component of the design system on their own.
+// Internal building blocks of open lists: the Select list and the Menu.
+// Not components of the design system on their own.
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import {
@@ -15,6 +15,8 @@ import type { HostInstance } from 'react-native';
 
 import { PRESSED_OPACITY } from './Button';
 import { useFocusRing } from './focus';
+import { Icon } from './Icon';
+import type { LucideIcon } from './Icon';
 import { measureInWindow } from './measure';
 import type { Frame } from './measure';
 import { Text } from './Text';
@@ -126,6 +128,8 @@ export interface PopoverItemProps {
   /** Receives the focus when the list opens (web keyboard use). */
   autoFocus?: boolean;
   accessibilityRole?: 'menuitem' | 'radio';
+  /** Menus only: an icon of 20 before the label. */
+  icon?: LucideIcon | undefined;
 }
 
 /** A 44-high row, radius 8; active or hovered: `surfaceSelected`. */
@@ -135,8 +139,9 @@ export function PopoverItem({
   selected = false,
   autoFocus = false,
   accessibilityRole = 'menuitem',
+  icon,
 }: PopoverItemProps) {
-  const { colors, radius, spacing, touchTarget } = useTheme();
+  const { colors, radius, spacing, touchTarget, icon: iconSizes } = useTheme();
   const focus = useFocusRing();
   const ref = useRef<HostInstance>(null);
 
@@ -161,7 +166,9 @@ export function PopoverItem({
         return [
           {
             minHeight: touchTarget,
-            justifyContent: 'center',
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.md,
             paddingHorizontal: spacing.md,
             borderRadius: radius.md,
             backgroundColor:
@@ -171,6 +178,7 @@ export function PopoverItem({
         ];
       }}
     >
+      {icon ? <Icon icon={icon} size={iconSizes.sizeSmall} /> : null}
       <Text variant="body">{label}</Text>
     </Pressable>
   );

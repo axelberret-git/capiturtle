@@ -88,4 +88,18 @@ describe('design system screen (development)', () => {
     });
     expect(screen.queryByText('Saisissez un montant, par exemple 140,00.')).toBeNull();
   });
+
+  it('opens the sheet and confirms the order once saved', async () => {
+    await renderScreen();
+
+    await act(async () => {
+      fireEvent.press(screen.getByRole('button', { name: 'Ouvrir la feuille' }));
+    });
+    expect(screen.getByRole('header', { name: 'Nouvel ordre' })).toBeOnTheScreen();
+
+    await act(async () => {
+      fireEvent.press(screen.getByRole('button', { name: 'Enregistrer' }));
+    });
+    expect(await screen.findByText('Ordre enregistré.')).toBeOnTheScreen();
+  });
 });

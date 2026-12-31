@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import type { PressableProps } from 'react-native';
+import type { Ref } from 'react';
+import type { HostInstance, PressableProps } from 'react-native';
 
 import { useFocusRing } from './focus';
 import { Icon, type LucideIcon } from './Icon';
@@ -13,6 +14,8 @@ export const PRESSED_OPACITY = 0.8;
 
 type BaseProps = Omit<PressableProps, 'children' | 'style' | 'disabled'> & {
   disabled?: boolean;
+  /** React 19 passes refs as props: a menu opens from its button. */
+  ref?: Ref<HostInstance>;
 };
 
 export interface ButtonProps extends BaseProps {

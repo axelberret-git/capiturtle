@@ -1,28 +1,41 @@
 // Development-only design system screen (CAP-57). Never imported statically:
 // see app/design-system.tsx. Its texts must not appear in production bundles.
 import Calendar from 'lucide-react-native/icons/calendar';
+import Ellipsis from 'lucide-react-native/icons/ellipsis';
+import Inbox from 'lucide-react-native/icons/inbox';
+import Pencil from 'lucide-react-native/icons/pencil';
 import Plus from 'lucide-react-native/icons/plus';
+import Trash from 'lucide-react-native/icons/trash-2';
 import X from 'lucide-react-native/icons/x';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import type { HostInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
   AddTile,
+  AlertBanner,
   Button,
   Card,
   ChangeIndicator,
   Checkbox,
+  ConfirmationMessage,
+  EmptyState,
   FreshnessIndicator,
   IconButton,
   KeyValueList,
   LinkButton,
   List,
   ListItem,
+  Menu,
+  NetworkErrorBanner,
+  PeriodSelector,
   SegmentedControl,
   Select,
   ShareBar,
+  Sheet,
+  Skeleton,
   Tag,
   Text,
   TextField,
@@ -35,6 +48,7 @@ import {
   formatPercentChange,
   formatQuantity,
 } from '../../format';
+import type { Period } from '../../components';
 import type { FormattedChange } from '../../format';
 import { THEME_PREFERENCES, useTheme } from '../../theme';
 import type { ColorTokens, TextVariant, ThemePreference } from '../../theme';
@@ -110,6 +124,10 @@ export function DesignSystemScreen() {
 
         <Section title="Affichage">
           <DisplayDemo wide={wide} />
+        </Section>
+
+        <Section title="Navigation et retours">
+          <FeedbackDemo wide={wide} />
         </Section>
 
         <Section title="Espacements, rayons et ombre">
@@ -577,6 +595,146 @@ function DisplayDemo({ wide }: { wide: boolean }) {
         <Text variant="label">Tuiles d’ajout (normale, désactivée)</Text>
         <AddTile label="Ajouter une enveloppe" onPress={() => setOpened('Ajouter une enveloppe')} />
         <AddTile label="Ajouter une enveloppe" disabled />
+      </View>
+    </View>
+  );
+}
+
+function FeedbackDemo({ wide }: { wide: boolean }) {
+  const { spacing } = useTheme();
+  const [period, setPeriod] = useState<Period>('1Y');
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [confirmation, setConfirmation] = useState<string | null>(null);
+  const [lastAction, setLastAction] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [retries, setRetries] = useState(0);
+  const [amount, setAmount] = useState('');
+  const menuAnchor = useRef<HostInstance>(null);
+
+  return (
+    <View style={{ gap: spacing.xl }}>
+      <View style={{ gap: spacing.sm }}>
+        <Text variant="label">Sélecteur de période (358 points de large au plus)</Text>
+        <View style={{ maxWidth: 358 }}>
+          <PeriodSelector value={period} onChange={setPeriod} />
+        </View>
+      </View>
+
+      <View style={{ gap: spacing.sm }}>
+        <Text variant="label">Menu et feuille</Text>
+        <View style={[styles.row, styles.wrap, { gap: spacing.md, alignItems: 'center' }]}>
+          <IconButton
+            ref={menuAnchor}
+            icon={Ellipsis}
+            accessibilityLabel="Actions de l’ordre"
+            bordered
+            onPress={() => setMenuOpen(true)}
+          />
+          <Button label="Ouvrir la feuille" onPress={() => setSheetOpen(true)} />
+        </View>
+        <Text variant="caption" accessibilityLiveRegion="polite">
+          {lastAction ? `Dernière action : ${lastAction}` : 'Aucune action choisie.'}
+        </Text>
+        <Menu
+          visible={menuOpen}
+          anchorRef={menuAnchor}
+          onClose={() => setMenuOpen(false)}
+          accessibilityLabel="Actions de l’ordre"
+          items={[
+            { label: 'Modifier', icon: Pencil, onPress: () => setLastAction('Modifier') },
+            { label: 'Supprimer', icon: Trash, onPress: () => setLastAction('Supprimer') },
+          ]}
+        />
+        <Sheet
+          visible={sheetOpen}
+          onClose={() => setSheetOpen(false)}
+          title="Nouvel ordre"
+          footer={
+            <View style={[styles.row, { gap: spacing.md, justifyContent: 'flex-end' }]}>
+              <Button label="Annuler" variant="secondary" onPress={() => setSheetOpen(false)} />
+              <Button
+                label="Enregistrer"
+                onPress={() => {
+                  setSheetOpen(false);
+                  setConfirmation('Ordre enregistré.');
+                }}
+              />
+            </View>
+          }
+        >
+          <Text color="textSecondary">
+            Une feuille en bas de l’écran sur téléphone, une fenêtre centrée dès 640 points. Le
+            clavier ne doit pas masquer le champ.
+          </Text>
+          <TextField
+            label="Montant total"
+            value={amount}
+            onChangeText={setAmount}
+            keyboardType="decimal-pad"
+            placeholder="140,00"
+          />
+          <TextField label="Note" placeholder="Facultatif" />
+        </Sheet>
+        {confirmation ? <ConfirmationMessage message={confirmation} /> : null}
+      </View>
+
+      <View style={{ gap: spacing.sm }}>
+        <Text variant="label">Bandeaux</Text>
+        <AlertBanner
+          title="Symbole à vérifier."
+          message="Le dernier cours de cet actif n’a pas pu être rattaché."
+        />
+        <NetworkErrorBanner onRetry={() => setRetries((count) => count + 1)} />
+        <NetworkErrorBanner />
+        <Text variant="caption" accessibilityLiveRegion="polite">
+          Nouvelles tentatives : {retries}
+        </Text>
+      </View>
+
+      <View style={[wide ? [styles.row, { alignItems: 'flex-start' }] : null, { gap: spacing.lg }]}>
+        <Card style={wide ? styles.fill : null}>
+          <EmptyState
+            icon={Inbox}
+            title="Aucun ordre"
+            text="Ajoutez votre premier achat pour suivre la valeur de cette enveloppe."
+            action={{ label: 'Ajouter un ordre', onPress: () => setSheetOpen(true) }}
+          />
+        </Card>
+
+        <Card style={wide ? styles.fill : null}>
+          <View
+            style={[
+              styles.row,
+              { justifyContent: 'space-between', alignItems: 'center', gap: spacing.md },
+            ]}
+          >
+            <Text variant="section">Chargement</Text>
+            <Button
+              label={loading ? 'Afficher les données' : 'Recharger'}
+              variant="secondary"
+              onPress={() => setLoading((value) => !value)}
+            />
+          </View>
+          {loading ? (
+            <View
+              accessible
+              accessibilityLabel="Chargement des enveloppes"
+              style={{ gap: spacing.md, marginTop: spacing.lg }}
+            >
+              <Skeleton width="40%" height={14} />
+              <Skeleton width="70%" height={28} />
+              <Skeleton width="55%" height={14} />
+              <Skeleton width="100%" height={56} borderRadius={12} />
+            </View>
+          ) : (
+            <View style={{ gap: spacing.xs, marginTop: spacing.lg }}>
+              <Text variant="caption">Valeur des enveloppes</Text>
+              <Text variant="title">{formatAmount('4342.9')}</Text>
+              <ChangeIndicator amount="365.9" percent="9.2" />
+            </View>
+          )}
+        </Card>
       </View>
     </View>
   );
