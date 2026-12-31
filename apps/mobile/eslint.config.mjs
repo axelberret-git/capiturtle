@@ -23,13 +23,23 @@ export default [
     },
   },
   {
-    // big.js lives in one module (ADR 0010): the rest of the app formats through format/.
+    // big.js lives in one module (ADR 0010); icons are imported one by one (CAP-57).
     files: ['**/*.{js,jsx,ts,tsx,mjs,cjs}'],
     ignores: ['format/number.ts', 'format/number.test.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
-        { paths: [{ name: 'big.js', message: 'Use the helpers of format/ (ADR 0010).' }] },
+        {
+          paths: [
+            { name: 'big.js', message: 'Use the helpers of format/ (ADR 0010).' },
+            {
+              name: 'lucide-react-native',
+              message:
+                "Import each icon by its path: 'lucide-react-native/icons/<name>' (types may come from the root).",
+              allowTypeImports: true,
+            },
+          ],
+        },
       ],
     },
   },

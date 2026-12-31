@@ -1,10 +1,23 @@
 // Development-only design system screen (CAP-57). Never imported statically:
 // see app/design-system.tsx. Its texts must not appear in production bundles.
+import Calendar from 'lucide-react-native/icons/calendar';
+import Plus from 'lucide-react-native/icons/plus';
+import X from 'lucide-react-native/icons/x';
+import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Text } from '../../components/Text';
+import {
+  Button,
+  Checkbox,
+  IconButton,
+  LinkButton,
+  SegmentedControl,
+  Select,
+  Text,
+  TextField,
+} from '../../components';
 import {
   formatAmount,
   formatAmountChange,
@@ -78,6 +91,14 @@ export function DesignSystemScreen() {
           <FormattingDemo wide={wide} />
         </Section>
 
+        <Section title="Actions">
+          <ActionsDemo />
+        </Section>
+
+        <Section title="Saisie">
+          <InputsDemo wide={wide} />
+        </Section>
+
         <Section title="Espacements, rayons et ombre">
           <DimensionsDemo />
         </Section>
@@ -98,55 +119,136 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/**
- * Temporary System / Light / Dark picker, until the SegmentedControl component
- * (commit 3) replaces it.
- */
 function PreferencePicker() {
-  const { colors, spacing, radius, touchTarget, preference, setPreference } = useTheme();
+  const { preference, setPreference } = useTheme();
   return (
-    <View
-      accessibilityRole="radiogroup"
+    <SegmentedControl
       accessibilityLabel="Thème"
-      style={[
-        styles.row,
-        {
-          gap: spacing.xs,
-          padding: 3,
-          borderWidth: 1,
-          borderColor: colors.border,
-          borderRadius: radius.md,
-          backgroundColor: colors.background,
-          alignSelf: 'flex-start',
-        },
-      ]}
-    >
-      {THEME_PREFERENCES.map((option) => {
-        const selected = option === preference;
-        return (
-          <Pressable
-            key={option}
-            accessibilityRole="radio"
-            accessibilityState={{ selected, checked: selected }}
-            onPress={() => setPreference(option)}
-            style={{
-              minHeight: touchTarget,
-              minWidth: 88,
-              paddingHorizontal: spacing.lg,
-              justifyContent: 'center',
-              alignItems: 'center',
-              borderRadius: radius.sm,
-              borderWidth: 1,
-              borderColor: selected ? colors.accent : 'transparent',
-              backgroundColor: selected ? colors.surface : 'transparent',
-            }}
-          >
-            <Text variant="label" color={selected ? 'textPrimary' : 'textSecondary'}>
-              {PREFERENCE_LABELS[option]}
-            </Text>
-          </Pressable>
-        );
-      })}
+      segments={THEME_PREFERENCES.map((option) => ({
+        value: option,
+        label: PREFERENCE_LABELS[option],
+      }))}
+      value={preference}
+      onChange={setPreference}
+    />
+  );
+}
+
+function ActionsDemo() {
+  const { spacing } = useTheme();
+  const [presses, setPresses] = useState(0);
+  const press = () => setPresses((count) => count + 1);
+  return (
+    <View style={{ gap: spacing.lg }}>
+      <View style={[styles.row, styles.wrap, { gap: spacing.md, alignItems: 'center' }]}>
+        <Button label="Ajouter un ordre" onPress={press} />
+        <Button label="Annuler" variant="secondary" onPress={press} />
+        <LinkButton label="Voir les 12 ordres" onPress={press} />
+      </View>
+      <View style={[styles.row, styles.wrap, { gap: spacing.md, alignItems: 'center' }]}>
+        <Button label="Saisir un ordre" icon={Plus} onPress={press} />
+        <IconButton icon={Calendar} accessibilityLabel="Choisir une date" onPress={press} />
+        <IconButton icon={X} accessibilityLabel="Fermer" bordered onPress={press} />
+      </View>
+      <Text variant="label">Désactivés</Text>
+      <View style={[styles.row, styles.wrap, { gap: spacing.md, alignItems: 'center' }]}>
+        <Button label="Ajouter un ordre" disabled onPress={press} />
+        <Button label="Annuler" variant="secondary" disabled onPress={press} />
+        <LinkButton label="Voir les 12 ordres" disabled onPress={press} />
+        <IconButton icon={X} accessibilityLabel="Fermer" bordered disabled onPress={press} />
+      </View>
+      <Text variant="caption" accessibilityLiveRegion="polite">
+        Appuis enregistrés : {presses}
+      </Text>
+    </View>
+  );
+}
+
+const ENVELOPE_OPTIONS = [
+  { value: 'pea', label: 'PEA' },
+  { value: 'cto', label: 'CTO' },
+  { value: 'life', label: 'Assurance-vie' },
+] as const;
+
+type Envelope = (typeof ENVELOPE_OPTIONS)[number]['value'];
+
+function InputsDemo({ wide }: { wide: boolean }) {
+  const { spacing } = useTheme();
+  const [quantity, setQuantity] = useState('10');
+  const [amount, setAmount] = useState('abc');
+  const [envelope, setEnvelope] = useState<Envelope | null>('pea');
+  const [emptyEnvelope, setEmptyEnvelope] = useState<Envelope | null>(null);
+  const [fees, setFees] = useState(true);
+  const [side, setSide] = useState<'buy' | 'sell'>('buy');
+  const column = { width: wide ? '48%' : '100%' } as const;
+  return (
+    <View style={{ gap: spacing.xl }}>
+      <SegmentedControl
+        accessibilityLabel="Type d'ordre"
+        segments={[
+          { value: 'buy', label: 'Achat' },
+          { value: 'sell', label: 'Vente' },
+        ]}
+        value={side}
+        onChange={setSide}
+      />
+      <View style={[styles.row, styles.wrap, { gap: spacing.xl }]}>
+        <View style={column}>
+          <TextField
+            label="Quantité"
+            value={quantity}
+            onChangeText={setQuantity}
+            keyboardType="decimal-pad"
+            help="Nombre de parts, décimales acceptées."
+          />
+        </View>
+        <View style={column}>
+          <TextField
+            label="Montant total"
+            value={amount}
+            onChangeText={setAmount}
+            keyboardType="decimal-pad"
+            error="Saisissez un montant, par exemple 140,00."
+          />
+        </View>
+        <View style={column}>
+          <TextField label="Frais" value="0,00" disabled help="Champ désactivé." />
+        </View>
+        <View style={column}>
+          <TextField label="Note" placeholder="Facultatif" />
+        </View>
+        <View style={column}>
+          <Select
+            label="Enveloppe"
+            options={ENVELOPE_OPTIONS}
+            value={envelope}
+            onChange={setEnvelope}
+          />
+        </View>
+        <View style={column}>
+          <Select
+            label="Enveloppe de destination"
+            options={ENVELOPE_OPTIONS}
+            value={emptyEnvelope}
+            onChange={setEmptyEnvelope}
+            error="Choisissez une enveloppe."
+          />
+        </View>
+        <View style={column}>
+          <Select
+            label="Enveloppe (désactivée)"
+            options={ENVELOPE_OPTIONS}
+            value="cto"
+            onChange={() => undefined}
+            disabled
+          />
+        </View>
+      </View>
+      <View>
+        <Checkbox label="Inclure les frais" checked={fees} onChange={setFees} />
+        <Checkbox label="Case désactivée" checked={false} onChange={() => undefined} disabled />
+        <Checkbox label="Case cochée désactivée" checked onChange={() => undefined} disabled />
+      </View>
     </View>
   );
 }
