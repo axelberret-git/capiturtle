@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import DesignSystemRoute from '../app/design-system';
-import { darkColors, ThemeProvider } from '../theme';
+import { darkColors, lightColors, ThemeProvider } from '../theme';
 
 async function renderScreen() {
   await render(
@@ -29,6 +29,18 @@ describe('design system screen (development)', () => {
     }
     expect(screen.getByText('display, 32, 600')).toBeOnTheScreen();
     expect(screen.getByText('caption, 12, 400')).toBeOnTheScreen();
+  });
+
+  it('shows the French formatting samples, coloured by direction', async () => {
+    await renderScreen();
+
+    expect(screen.getByText('07/12/2026 à 09:12')).toBeOnTheScreen();
+    expect(screen.getByText('15/07/2026 à 09:12')).toBeOnTheScreen();
+    expect(screen.getByText('01/01/2027 à 00:00')).toBeOnTheScreen();
+    expect(screen.getAllByText('Clôture du 23/12').length).toBeGreaterThan(0);
+    expect(screen.getByText('\u221224,00\u00A0€')).toHaveStyle({ color: lightColors.negative });
+    expect(screen.getByText('+319,50\u00A0€')).toHaveStyle({ color: lightColors.positive });
+    expect(screen.getByText('0,00\u00A0€')).toHaveStyle({ color: lightColors.textSecondary });
   });
 
   it('switches between system, light and dark at once', async () => {

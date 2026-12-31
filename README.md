@@ -355,7 +355,9 @@ capiturtle/
 │   │   ├── app/               # Écrans (Expo Router)
 │   │   ├── components/
 │   │   ├── features/          # portfolio, dca, search, auth…
-│   │   └── theme/             # Palette, typographie, espacements
+│   │   ├── format/            # Formatage français des nombres et des dates (ADR 0010)
+│   │   ├── dev/               # Écrans de développement, absents des builds de production
+│   │   └── theme/             # Palette, typographie, espacements, thème clair et sombre
 │   └── api/                   # Backend Fastify
 │       ├── src/
 │       │   ├── modules/       # auth, assets, envelopes, orders, dca, performance, reports

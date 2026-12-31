@@ -5,6 +5,15 @@ import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 're
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '../../components/Text';
+import {
+  formatAmount,
+  formatAmountChange,
+  formatCloseDate,
+  formatOrderDateTime,
+  formatPercentChange,
+  formatQuantity,
+} from '../../format';
+import type { FormattedChange } from '../../format';
 import { THEME_PREFERENCES, useTheme } from '../../theme';
 import type { ColorTokens, TextVariant, ThemePreference } from '../../theme';
 
@@ -20,8 +29,8 @@ const PREFERENCE_LABELS: Record<ThemePreference, string> = {
 const SCHEME_LABELS = { light: 'clair', dark: 'sombre' } as const;
 
 const TYPE_SAMPLES: { variant: TextVariant; sample: string; spec: string }[] = [
-  { variant: 'display', sample: '4\u202F964,90\u00A0€', spec: 'display, 32, 600' },
-  { variant: 'title', sample: '3\u202F181,50\u00A0€', spec: 'title, 24, 600' },
+  { variant: 'display', sample: formatAmount('4964.9'), spec: 'display, 32, 600' },
+  { variant: 'title', sample: formatAmount('3181.5'), spec: 'title, 24, 600' },
   { variant: 'heading', sample: "Détail d'une enveloppe", spec: 'heading, 20, 600' },
   { variant: 'section', sample: 'Répartition par actif', spec: 'section, 16, 500' },
   { variant: 'body', sample: 'ETF MSCI World', spec: 'body, 16, 400' },
@@ -63,6 +72,10 @@ export function DesignSystemScreen() {
 
         <Section title="Typographie : Inter, chiffres tabulaires">
           <TypographyDemo wide={wide} />
+        </Section>
+
+        <Section title="Formatage français">
+          <FormattingDemo wide={wide} />
         </Section>
 
         <Section title="Espacements, rayons et ombre">
@@ -219,6 +232,102 @@ function TypographyDemo({ wide }: { wide: boolean }) {
           <Text variant="caption">{item.spec}</Text>
         </View>
       ))}
+    </View>
+  );
+}
+
+type FormatSample = { label: string; input: string; output: string | FormattedChange };
+
+/** Fictitious data from the brief; no broker or issuer name. */
+const FORMAT_SAMPLES: FormatSample[] = [
+  { label: 'Montant', input: '4964.9', output: formatAmount('4964.9') },
+  { label: 'Grand montant', input: '1234567.891', output: formatAmount('1234567.891') },
+  { label: 'PEA', input: '3181.5', output: formatAmount('3181.5') },
+  { label: 'Variation PEA', input: '319.5', output: formatAmountChange('319.5') },
+  { label: 'Variation PEA en %', input: '11.2', output: formatPercentChange('11.2') },
+  { label: 'CTO', input: '1161.4', output: formatAmount('1161.4') },
+  { label: 'Variation CTO', input: '46.4', output: formatAmountChange('46.4') },
+  { label: 'Variation CTO en %', input: '4.2', output: formatPercentChange('4.2') },
+  { label: 'ETF Marchés émergents', input: '351', output: formatAmount('351') },
+  { label: 'Variation', input: '-24', output: formatAmountChange('-24') },
+  { label: 'Variation en %', input: '-6.4', output: formatPercentChange('-6.4') },
+  { label: 'Arrondi de %', input: '8.4749', output: formatPercentChange('8.4749') },
+  { label: 'Presque zéro', input: '-0.001', output: formatAmountChange('-0.001') },
+  { label: 'Quantité', input: '120', output: formatQuantity('120') },
+  { label: 'Quantité décimale', input: '12.50', output: formatQuantity('12.50') },
+  { label: 'Clôture', input: '2026-12-23', output: formatCloseDate('2026-12-23') },
+  {
+    label: 'Ordre, heure d\u2019hiver',
+    input: '2026-12-07T08:12:00Z',
+    output: formatOrderDateTime('2026-12-07T08:12:00Z'),
+  },
+  {
+    label: 'Ordre, heure d\u2019été',
+    input: '2026-07-15T07:12:00Z',
+    output: formatOrderDateTime('2026-07-15T07:12:00Z'),
+  },
+  {
+    label: 'Ordre, minuit',
+    input: '2026-12-31T23:00:00Z',
+    output: formatOrderDateTime('2026-12-31T23:00:00Z'),
+  },
+  { label: 'Entrée invalide', input: 'abc', output: formatAmount('abc') },
+];
+
+const DIRECTION_COLORS = {
+  up: 'positive',
+  down: 'negative',
+  flat: 'textSecondary',
+} as const;
+
+/**
+ * Formatting samples, coloured by direction. A preview only: the
+ * ChangeIndicator component (commit 4) will carry the colours and the
+ * screen reader phrase.
+ */
+function FormattingDemo({ wide }: { wide: boolean }) {
+  const { colors, spacing, radius } = useTheme();
+  return (
+    <View
+      style={{
+        borderWidth: 1,
+        borderColor: colors.border,
+        borderRadius: radius.lg,
+        backgroundColor: colors.surface,
+      }}
+    >
+      {FORMAT_SAMPLES.map((sample, index) => {
+        const output = typeof sample.output === 'string' ? sample.output : sample.output.text;
+        const color =
+          typeof sample.output === 'string'
+            ? 'textPrimary'
+            : DIRECTION_COLORS[sample.output.direction];
+        return (
+          <View
+            key={sample.label}
+            style={[
+              styles.row,
+              {
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: spacing.md,
+                paddingVertical: spacing.md,
+                paddingHorizontal: spacing.lg,
+                borderTopWidth: index === 0 ? 0 : 1,
+                borderTopColor: colors.border,
+              },
+            ]}
+          >
+            <View style={{ flexShrink: 1, gap: 2 }}>
+              <Text variant="label">{sample.label}</Text>
+              <Text variant="caption">{sample.input}</Text>
+            </View>
+            <Text variant={wide ? 'section' : 'body'} color={color}>
+              {output}
+            </Text>
+          </View>
+        );
+      })}
     </View>
   );
 }
