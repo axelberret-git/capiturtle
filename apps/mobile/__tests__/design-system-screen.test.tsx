@@ -89,6 +89,16 @@ describe('design system screen (development)', () => {
     expect(screen.queryByText('Saisissez un montant, par exemple 140,00.')).toBeNull();
   });
 
+  it('turns a typed dot into a comma in amount fields', async () => {
+    await renderScreen();
+
+    await act(async () => {
+      fireEvent.changeText(screen.getByLabelText('Montant total'), '140.00');
+    });
+    expect(screen.getByLabelText('Montant total')).toHaveProp('value', '140,00');
+    expect(screen.queryByText('Saisissez un montant, par exemple 140,00.')).toBeNull();
+  });
+
   it('opens the sheet and confirms the order once saved', async () => {
     await renderScreen();
 

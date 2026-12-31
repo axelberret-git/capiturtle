@@ -47,6 +47,7 @@ import {
   formatOrderDateTime,
   formatPercentChange,
   formatQuantity,
+  normalizeDecimalInput,
 } from '../../format';
 import type { Period } from '../../components';
 import type { FormattedChange } from '../../format';
@@ -231,7 +232,7 @@ function InputsDemo({ wide }: { wide: boolean }) {
           <TextField
             label="Quantité"
             value={quantity}
-            onChangeText={setQuantity}
+            onChangeText={(text) => setQuantity(normalizeDecimalInput(text))}
             keyboardType="decimal-pad"
             help="Nombre de parts, décimales acceptées."
           />
@@ -240,7 +241,7 @@ function InputsDemo({ wide }: { wide: boolean }) {
           <TextField
             label="Montant total"
             value={amount}
-            onChangeText={setAmount}
+            onChangeText={(text) => setAmount(normalizeDecimalInput(text))}
             keyboardType="decimal-pad"
             error={
               DEMO_AMOUNT.test(amount) ? undefined : 'Saisissez un montant, par exemple 140,00.'
@@ -670,7 +671,7 @@ function FeedbackDemo({ wide }: { wide: boolean }) {
           <TextField
             label="Montant total"
             value={amount}
-            onChangeText={setAmount}
+            onChangeText={(text) => setAmount(normalizeDecimalInput(text))}
             keyboardType="decimal-pad"
             placeholder="140,00"
           />
